@@ -142,8 +142,8 @@ Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain),
 - The paper's place in the literature, from its precursors to the later work on its consistency
   questions: [REPORT.md](docs/AstralPro/REPORT.md), Section 10.
 - Formalized with the [formalize-math-paper](https://github.com/vltanh/formalize-math-paper) skill
-  by AI agents (Claude Opus 5.5, in Claude Code), at the request and under the direction of The-Anh
-  Vu-Le, the maintainer; no person has reviewed the proofs. How it was made:
+  by AI agents (Claude Opus 5.5, in Claude Code), in December 2026, at the request and under the
+  direction of The-Anh Vu-Le, the maintainer; no person has reviewed the proofs. How it was made:
   [CREDITS.md](docs/AstralPro/CREDITS.md).
 
 ## License

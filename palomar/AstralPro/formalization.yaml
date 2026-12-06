@@ -127,7 +127,7 @@ automation:
       framework: "Claude Code 2.1.335 (VS Code extension, Claude Agent SDK)"
       tool_setup: "The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and sub-agents that proved files in parallel against private snapshots of the build, reviewed the statements and the proofs, and searched the literature."
       cost:
-        wall_time: "TO BE FILLED"
+        wall_time: "2.6 hours elapsed (2026-12-05 22:51 to 2026-12-06 01:29 UTC-6) to the audited formalization; 17 sub-agents, at most 14 at once, 5.7 hours of sub-agent working time; tokens: 2.8 M output, 7.0 M input, 416 M cache reads"
         spend_usd: "not tracked"
         hardware: "local machine for Lean; models via API"
       prompting_notes: "One prompt invoking the skill to formalize the paper while other sessions formalized other papers of the ASTRAL family, with the maintainer's instruction to decide without asking and to aim to formalize everything; the sessions coordinated the cited results through a shared registry."
