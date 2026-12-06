@@ -2,7 +2,7 @@ module
 
 public import AstralPro.Algorithm.Claim2
 public import AstralPro.Hardness.PolyTime
-public import AstralPro.External.Mirarab2014.NPHard
+public import AstralPro.External.LafondScornavacca2019.NPHard
 public import Phylogenetics.Hierarchy.Counts
 
 /-!
@@ -27,8 +27,10 @@ one gene in each species and every internal node a speciation (`hard_conv`). The
 unrooted tree at a taxon is a rooted binary tree with the same unrooted tree, and on such gene trees
 the per-locus score of a binary tree is ASTRAL's score (Claim 2, `plScore_eq_score`), so the two
 instances belong to their problems together. MQSST is NP-hard on such instances, with the number
-of species in unary (`External.Mirarab2014.mqsst_npHard_binary`, by Lafond and Scornavacca's
-reduction from Cyclic Ordering).
+of species in unary (`External.LafondScornavacca2019.mqsst_npHard_binary`, Lafond and Scornavacca's
+theorem, which they state for binary input trees, by their reduction from Cyclic Ordering). The
+rooted gene trees list their genes, one for each species, so the reduction reads the number of
+species in unary, as Lafond and Scornavacca's construction writes it.
 -/
 
 @[expose] public noncomputable section
@@ -271,19 +273,16 @@ private theorem hard_mem_iff (x : MQSSTInstance)
 on multi-tape Turing machines.
 
 Proof: MLQST on gene trees with only speciation nodes and one gene in each species is MQSST (Claim
-2, `plScore_eq_score`), which is NP-hard (`External.Mirarab2014.mqsst_npHard_binary`, by Lafond and
-Scornavacca's reduction). An instance of MQSST becomes one of MLQST by rooting each unrooted gene
-tree on the pendant edge of the species `0` and tagging every node as a speciation, with one gene in
-each species (`hard_conv`).
-
-Departure from the paper: the reduction starts from the instances of MQSST that Lafond and
-Scornavacca's construction builds from Cyclic Ordering, not from every instance of MQSST. The
-problem `mqsst` accepts gene trees that are not binary, while the gene trees of MLQST are rooted
-binary trees (Definition 1), so the rooting is an instance of MLQST only for binary gene trees; the
-construction's gene trees are binary. The rooted gene trees list their genes, one for each species,
-so the reduction reads the number of species in unary, as the construction writes it. -/
+2, `plScore_eq_score`), which is NP-hard on binary gene trees, as Lafond and Scornavacca state it
+(`External.LafondScornavacca2019.mqsst_npHard_binary`). An instance of MQSST with binary gene trees
+becomes one of MLQST by rooting each unrooted gene tree on the pendant edge of the species `0` and
+tagging every node as a speciation, with one gene in each species (`hard_conv`). The gene trees of
+MLQST are rooted binary trees (Definition 1), and `mqsst` also accepts gene trees that are not
+binary, so the reduction starts from Lafond and Scornavacca's instances, whose gene trees are
+binary; it reads their number of species in unary, since the rooted gene trees list one gene for
+each species. -/
 theorem mlqst_npHard : NPHard encMLQST mlqst := by
-  obtain ⟨α, encA, A, hA, f, hf, hiff, hbin⟩ := External.Mirarab2014.mqsst_npHard_binary
+  obtain ⟨α, encA, A, hA, f, hf, hiff, hbin⟩ := External.LafondScornavacca2019.mqsst_npHard_binary
   exact hA.trans ⟨fun a => hard_conv (f a), hard_computableInPolyTime_conv.comp hf,
     fun a => (hiff a).trans (hard_mem_iff (f a) (hbin a))⟩
 

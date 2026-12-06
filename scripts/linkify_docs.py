@@ -41,7 +41,8 @@ from pathlib import Path
 # The Markdown documents to process.
 DOCS = ['README.md', 'docs/AstralPro/REPORT.md', 'docs/AstralPro/CREDITS.md',
         'AstralPro/Basic/README.md', 'AstralPro/External/README.md',
-        'AstralPro/External/Mirarab2014/README.md', 'AstralPro/External/ZhangEtAl2018/README.md']
+        'AstralPro/External/LafondScornavacca2019/README.md', 'AstralPro/External/Mirarab2014/README.md',
+        'AstralPro/External/ZhangEtAl2018/README.md']
 # Namespaces in which the documents name declarations without their prefix, most specific last:
 # the paper's library, then its Challenge.
 NAMESPACES = ['AstralPro', 'AstralProChallenge']

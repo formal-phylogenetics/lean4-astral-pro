@@ -19,7 +19,7 @@ number of species and the threshold are kept (`hard_conv`).
 
 The rooted gene trees list their genes, one for each species, so the map runs in polynomial time
 when the number of species is written in unary (`hard_computableInPolyTime_conv`), as in the
-encoding `External.Mirarab2014.encMQSSTUnary`; the output is in the encoding `encMLQST` of MLQST,
+encoding `External.LafondScornavacca2019.encMQSSTUnary`; the output is in the encoding `encMLQST` of MLQST,
 in binary.
 -/
 

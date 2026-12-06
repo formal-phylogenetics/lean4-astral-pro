@@ -13,7 +13,8 @@ problem (Theorem 1) and that its solution is statistically consistent under a mo
 duplication and loss (Theorem 2).
 
 Every mathematical claim of the paper and of its supplement is formalized and proved, by the paper's
-own arguments. The model of gene duplication and loss (GDL), a birth-death process of genes on the
+arguments except where the audit report says otherwise (Theorem 2's uniqueness step), and Claim 2
+for gene trees in which every species has a gene. The model of gene duplication and loss (GDL), a birth-death process of genes on the
 species tree, is built here, with the proof that it is a probability distribution. One cited result
 is a hypothesis: Kane and Tao's bound on partitioning clusters, behind the running time of Claim 3,
 which the formalization of ASTRAL-III in this collection proves; Claim 3 is conditional on it, and
@@ -28,7 +29,8 @@ the collection rooted at
 | --- | --- |
 | Definitions 1 to 7, the anchors and topologies of quartets, Propositions 1 and 2 | Proved |
 | Lemmas 1 to 4 (the weight `w_pro` and formula (3)), Theorem 1 | Proved |
-| Claim 1 (the score needs only a partially correct root), Claim 2 (with only speciations, ASTRAL-Pro is ASTRAL) | Proved |
+| Claim 1 (the score needs only a partially correct root) | Proved |
+| Claim 2 (with only speciations, ASTRAL-Pro is ASTRAL) | Proved when every species has a gene; with missing species, the objectives are proved equal |
 | Claim 3 (running time `O(D\|X\|^1.73)`) | Proved, conditional on Kane and Tao's bound (below) |
 | Algorithm 1 (tagging and rooting) and Algorithm 2 (the search space) | Proved: costs, tags, running times, sizes |
 | Proposition 3 and Theorem 2 (consistency under GDL, with Algorithm 2's `X`, with partially correct rootings) | Proved, with the GDL model built here |
@@ -46,16 +48,16 @@ The theorems marked ✓ are compared with their statements in the Challenge
 | --- | --- | --- |
 | Proposition 1 ✓ | [`AstralPro.GeneTree.prop1`](AstralPro/Score/Quartets.lean#L1022) | Equivalent SQs (same species, same anchor LCA) have the same tree on species. |
 | Lemma 2 ✓ | [`AstralPro.GeneTree.lemma2`](AstralPro/Score/Lemma2.lean#L1201) | At a speciation node `w`, the number of SQ classes mapped from left to a tripartition `P` is `QI_pro(P, M_w)`, formula (3). |
-| Lemma 4 ✓ | [`AstralPro.lemma4`](AstralPro/Score/Lemmas.lean#L745) | The per-locus quartet score of a binary species tree is the sum of `w_pro` over its nodes. |
+| Lemma 4 ✓ | [`AstralPro.lemma4`](AstralPro/Score/Lemmas.lean#L744) | The per-locus quartet score of a binary species tree is the sum of `w_pro` over its nodes. |
 | Theorem 1 ✓ | [`AstralPro.theorem1`](AstralPro/Algorithm/Theorem1.lean#L206) | With all bipartitions, ASTRAL-Pro returns a tree, and every tree it can return, whatever the rule for breaking ties, solves MLQST. |
 | Theorem 1, over all trees ✓ | [`AstralPro.theorem1_all_trees`](AstralPro/Algorithm/Theorem1.lean#L234) | It scores at least as much as every unrooted tree, binary or not. |
 | Claim 1 ✓ | [`AstralPro.GeneTree.claim1`](AstralPro/Rooting/Claim1.lean#L1037) | Rerooting along a path of speciations keeps the tagged tree valid and its per-locus score. |
 | Claim 2 | [`AstralPro.claim2`](AstralPro/Algorithm/Claim2.lean#L414) | With only speciations and every species present, ASTRAL-Pro and ASTRAL return the same trees. |
 | Claim 3 | [`AstralPro.claim3`](AstralPro/Algorithm/RunningTime.lean#L128) | Under Kane and Tao's bound, at most `D · (2\|X\| + 1)^1.73` evaluations of `QI_pro`. |
 | Proposition 3 ✓ | [`AstralPro.GDLModel.prop3`](AstralPro/GDL/Prop3.lean#L1266) | Under GDL, every SQ of a correctly rooted and tagged gene tree has the topology of the species tree. |
-| Theorem 2 ✓ | [`AstralPro.theorem2`](AstralPro/GDL/Theorem2.lean#L326), [`AstralPro.theorem2_returns`](AstralPro/GDL/Theorem2.lean#L337) | Under GDL, the probability that the species tree is the only solution of MLQST, and that ASTRAL-Pro returns it, tends to 1. |
-| "Restricting to `X`" | [`AstralPro.theorem2_buildX`](AstralPro/GDL/Theorem2.lean#L357) | The same with the search space of Algorithm 2. |
-| NP-hardness | [`AstralPro.mlqst_npHard`](AstralPro/Hardness.lean#L285) | The decision version of MLQST is NP-hard. |
+| Theorem 2 ✓ | [`AstralPro.theorem2`](AstralPro/GDL/Theorem2.lean#L327), [`AstralPro.theorem2_returns`](AstralPro/GDL/Theorem2.lean#L338) | Under GDL, the probability that the species tree is the only solution of MLQST, and that ASTRAL-Pro returns it, tends to 1. |
+| "Restricting to `X`" | [`AstralPro.theorem2_buildX`](AstralPro/GDL/Theorem2.lean#L358) | The same with the search space of Algorithm 2. |
+| NP-hardness | [`AstralPro.mlqst_npHard`](AstralPro/Hardness.lean#L284) | The decision version of MLQST is NP-hard. |
 
 The Challenge also compares [`AstralProChallenge.hasSum_condLaw`](palomar/AstralPro/Challenge.lean#L652) (the GDL law is a probability
 distribution), [`AstralProChallenge.law_quiet`](palomar/AstralPro/Challenge.lean#L657) (the probability of no duplication and no loss is
@@ -80,13 +82,12 @@ requires it and proves the hypothesis from its theorem.
 | E5 | Theorem 2's argument shows that the species tree attains the maximum score, not that it is the only tree that does, which consistency needs. The theorem holds: with probability tending to 1 a gene family has no duplication and no loss, and on its gene tree every other tree scores less. |
 | E2 | A corrigendum (2021) corrects Definition 1 and the proof of Proposition 1; the formalization follows the corrected texts. |
 | E1 | Figure 1's caption names the least common ancestors of the triples of its SQ as `u` or `v`; they are `u` and the root. |
-| E9 | The first sentence of the proof of Lemma 1 equates "`P` can anchor `Q`" with "every tree with the node `P` matches `Q`", which is false as written; the proof does not use it. The proofs of Lemmas 3 and 4 need the part of it that is true, which is proved. |
-| E6, E7, E8, E10, E11 | Steps of the proofs of Propositions 1 and 3, Lemmas 2 and 3 and Claim 1 are left unstated; they hold and are proved along the paper's lines. |
+| E8 | The first sentence of the proof of Lemma 1 equates "`P` can anchor `Q`" with "every tree with the node `P` matches `Q`", which is false as written; the proof does not use it. |
+| E6, E7, E9, E10, E11 | Steps of the proofs of Propositions 1 and 3, Lemmas 2 to 4 and Claim 1 are left unstated; they hold and are proved along the paper's lines. |
 
 The full list is in [REPORT.md](docs/AstralPro/REPORT.md). Every formal proof follows the paper's
-argument, with two departures ([REPORT.md](docs/AstralPro/REPORT.md), Section 7): Theorem 2 adds the
-step that gives uniqueness (E5), and the NP-hardness reduces from the instances of MQSST with binary
-gene trees, as the binary input of MLQST requires.
+argument, except Theorem 2's, which adds the step that gives uniqueness (E5; the argument of DISCO's
+proof of its Theorem 1); see [REPORT.md](docs/AstralPro/REPORT.md), Section 7.
 
 ## Trust
 

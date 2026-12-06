@@ -4,28 +4,28 @@ public import Astral.Approach.NPHard
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
 
 /-!
-# MQSST is NP-hard, on binary gene trees
+# MQSST is NP-hard on binary gene trees
 
-S. Mirarab, R. Reaz, Md. S. Bayzid, T. Zimmermann, M. S. Swenson, T. Warnow, *ASTRAL: genome-scale
-coalescent-based species tree estimation*, Bioinformatics 30(17) (2014), i541–i548, Section 2: "This
-optimization problem is NP-hard". The decision version of the exact problem is `Astral.mqsst`, on
-instances given as data: the number of species, the gene trees, each the list of the sides of its
-splits, and a threshold.
+M. Lafond, C. Scornavacca, *On the Weighted Quartet Consensus problem*, Theor. Comput. Sci. 769
+(2019), Theorem 1: the problem of a species tree that shares the most quartets with a set of gene
+trees (MQSST, ASTRAL's problem, Mirarab et al. 2014) is NP-hard, for input trees that are all
+binary ("we will focus on the particular case where the input trees are all binary"). Their
+reduction is from Cyclic Ordering, which Galil and Megiddo (1977) proved NP-complete. The decision
+version of the problem is `Astral.mqsst`, on instances given as data: the number of species, the
+gene trees, each the list of the sides of its splits, and a threshold.
 
-ASTRAL's formalization, lean4-astral, proves it (`Astral.mqsst_npHard`) by Lafond and Scornavacca's
-reduction from Cyclic Ordering (M. Lafond, C. Scornavacca, *On the Weighted Quartet Consensus
-problem*, Theor. Comput. Sci. 769 (2019), Theorem 1), which Galil and Megiddo (1977) proved
-NP-complete. The statement here is the one that ASTRAL-Pro's reduction of MLQST to MQSST uses: the
-gene trees of the instances that the reduction builds are binary trees on at least two species, and
-the reduction runs in polynomial time with the number of species and the sides of the gene trees
-written in unary.
+ASTRAL's formalization, lean4-astral, formalizes Lafond and Scornavacca's construction and proves
+the theorem (`Astral.mqsst_npHard`). The statement here is the one that ASTRAL-Pro's reduction of
+MQSST to MLQST uses: the gene trees of the instances that the construction builds are binary trees
+on at least two species, and the construction runs in polynomial time with the number of species
+and the sides of the gene trees written in unary.
 -/
 
 @[expose] public noncomputable section
 
-namespace External.Mirarab2014
+namespace External.LafondScornavacca2019
 
-open Astral External.LafondScornavacca2019 Phylogenetics Cslib Cslib.Complexity Turing.MultiTapeTM
+open Astral Phylogenetics Cslib Cslib.Complexity Turing.MultiTapeTM
 
 /-- The encoding of an instance of MQSST with the number of species and the species of the sides in
 unary, and the threshold in binary. -/
@@ -65,12 +65,11 @@ theorem isBinaryTree_toInstance (C : List (ℕ × ℕ × ℕ)) :
     rw [e]
     simp
 
-/-- **MQSST is NP-hard** (`astral:np-hard`, Mirarab et al. 2014, Section 2: "This optimization
-problem is NP-hard"), on binary gene trees: an NP-hard problem reduces in polynomial time to the
-decision version of MQSST by a map whose instances have binary gene trees on at least two species,
-with the number of species and the sides of the gene trees written in unary. The problem is Cyclic
-Ordering, NP-complete (Galil, Megiddo 1977), and the map is Lafond and Scornavacca's construction
-(2019, Theorem 1). -/
+/-- **MQSST is NP-hard on binary gene trees** (`lafond2019:thm:np-hard`, Lafond and Scornavacca
+2019, Theorem 1). An NP-hard problem reduces in polynomial time to the decision version of MQSST by a
+map whose instances have binary gene trees on at least two species, with the number of species and
+the sides of the gene trees written in unary. The problem is Cyclic Ordering, NP-complete (Galil,
+Megiddo 1977), and the map is Lafond and Scornavacca's construction. -/
 theorem mqsst_npHard_binary :
     ∃ (α : Type) (encA : α ↪ List Bool) (A : Set α), NPHard encA A ∧
       ∃ f : α → MQSSTInstance, ComputableInPolyTime f encA encMQSSTUnary ∧
@@ -81,4 +80,4 @@ theorem mqsst_npHard_binary :
     computableInPolyTime_toInstance_unary, fun C => (mem_mqsst_toInstance_iff C).symm,
     isBinaryTree_toInstance⟩
 
-end External.Mirarab2014
+end External.LafondScornavacca2019

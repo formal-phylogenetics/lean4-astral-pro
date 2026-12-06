@@ -58,7 +58,15 @@ sources:
     type: "article"
     location: "Bioinformatics 30(17) (2014) i541-i548, https://doi.org/10.1093/bioinformatics/btu462"
     relationship: "background"
-    note: "Supplement Lemma 1 (a quartet tree maps to exactly two nodes), Theorem 2 (consistency under the multispecies coalescent) and the NP-hardness of MQSST (by the reduction of Lafond and Scornavacca 2019), stated in AstralPro/External/Mirarab2014 and proved from the formalization of that paper, lean4-astral."
+    note: "Supplement Lemma 1 (a quartet tree maps to exactly two nodes) and Theorem 2 (consistency under the multispecies coalescent), stated in AstralPro/External/Mirarab2014 and proved from the formalization of that paper, lean4-astral."
+  - title: "On the Weighted Quartet Consensus problem"
+    authors:
+      - "Manuel Lafond"
+      - "Celine Scornavacca"
+    type: "article"
+    location: "Theor. Comput. Sci. 769 (2019) 1-17, https://doi.org/10.1016/j.tcs.2018.10.005"
+    relationship: "background"
+    note: "Theorem 1 (MQSST is NP-hard for binary input trees), stated in AstralPro/External/LafondScornavacca2019 and proved from the formalization of the construction in lean4-astral."
   - title: "Bayesian gene/species tree reconciliation and orthology analysis using MCMC"
     authors:
       - "Lars Arvestad"
@@ -69,6 +77,17 @@ sources:
     location: "Bioinformatics 19 Suppl. 1 (2003) i7-i15, https://doi.org/10.1093/bioinformatics/btg1000"
     relationship: "background"
     note: "The description of the gene evolution model (GDL) that the formalization defines; the paper cites the model as Arvestad, Lagergren and Sennblad, J. ACM 56(2) (2009), which could not be read for the audit."
+  - title: "DISCO: Species Tree Inference using Multicopy Gene Family Tree Decomposition"
+    authors:
+      - "James Willson"
+      - "Mrinmoy Saha Roddur"
+      - "Baqiao Liu"
+      - "Paul Zaharias"
+      - "Tandy Warnow"
+    type: "article"
+    location: "Syst. Biol. 71(3) (2022) 610-629, https://doi.org/10.1093/sysbio/syab070"
+    relationship: "background"
+    note: "The argument of its proof of Theorem 1 (a gene tree with the species tree's topology appears almost surely, and every other tree disagrees with it on a quartet) is the step that the formalization adds to Theorem 2 for uniqueness."
   - title: "A bound on partitioning clusters"
     authors:
       - "Daniel Kane"
@@ -89,9 +108,10 @@ related_formalizations:
 status:
   scope: >-
     Every mathematical claim of the paper and of its supplement is formalized and proved by the
-    paper's arguments, with two departures: Theorem 2 adds the step that the species tree is the
-    only optimum, which the paper's argument lacks, and the NP-hardness's reduction starts from the
-    instances of MQSST with binary gene trees. Claim 3 is conditional on Kane and Tao's bound, a named hypothesis
+    paper's arguments, except Theorem 2, which adds the step that the species tree is the only
+    optimum (the argument of DISCO's proof of its Theorem 1), missing from the paper's argument.
+    Claim 2 is proved for gene trees in which every species has a gene; with missing species, the
+    objectives of ASTRAL-Pro and ASTRAL are proved equal. Claim 3 is conditional on Kane and Tao's bound, a named hypothesis
     until the formalization of ASTRAL-III is published. MLQST is read over binary species trees,
     Claim 2 as "both methods return the same trees", Proposition 2's shared ancestral locus as the
     descent of loci; running times are counts of operations; the GDL model is defined as Arvestad et
@@ -121,13 +141,14 @@ fidelity:
     choice"; Proposition 2's shared ancestral locus as the descent of the loci of the genes from the
     locus of the anchor LCA; Claim 2 as "both methods, on the same X, return the same trees", for gene
     trees in which every species has a gene, as the formalization of ASTRAL needs; Claim 3 conditional
-    on Kane and Tao's bound. Proofs (Section 7): every proof follows the paper's argument, with two
-    departures: Theorem 2's argument gives an optimum, not the only one (E5), and the proof adds that
-    with probability tending to 1 a family has no duplication and no loss, on whose gene tree every
-    other binary tree scores less; the NP-hardness's reduction starts from Lafond and Scornavacca's
-    instances of MQSST, which have binary gene trees, with the number of species read in unary.
-    Unstated steps proved along the paper's lines (Section 3): in the proofs of Propositions 1 and 3,
-    Lemmas 2 to 4 and Claim 1 (E6 to E11). Readings: gene trees are binary
+    on Kane and Tao's bound; Claim 2 for gene trees in which every species has a gene. Proofs
+    (Section 7): every proof follows the paper's argument, except Theorem 2's: the paper's argument
+    gives an optimum, not the only one (E5), and the proof adds that with probability tending to 1 a
+    family has no duplication and no loss, on whose gene tree every other binary tree scores less (the
+    argument of DISCO's proof of its Theorem 1). The NP-hardness's reduction starts from Lafond and
+    Scornavacca's instances of MQSST, which have binary gene trees as their theorem states, with the
+    number of species read in unary. Unstated steps proved along the paper's lines (Section 3): in the
+    proofs of Propositions 1 and 3, Lemmas 2 to 4 and Claim 1 (E6, E7, E9 to E11). Readings: gene trees are binary
     hierarchies on their genes with the input's orientation and Boolean tags; species trees are
     unrooted binary trees by the sides of their splits; the outputs of the dynamic program are all the
     trees that backtracking can return; the GDL model is defined by first-event probabilities on

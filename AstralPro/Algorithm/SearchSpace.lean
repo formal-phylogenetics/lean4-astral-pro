@@ -15,7 +15,11 @@ completed by ASTRAL-III's tree completion (`buildX`).
 
 The randomized parts of Algorithm 2 (the multiset `I`, `SampleExtra`) only feed ASTRAL-III's methods,
 which this paper does not specify: their output is any set `𝒳₃` of bipartitions, and the completion is
-any map that leaves a tree on all the species unchanged. The statements hold for all of them.
+any map on rooted trees. The size of `X` (`card_buildX_le`) needs a completion whose values are
+binary trees on all the species, and consistency (`theorem2_buildX`) one that leaves a binary tree on
+all the species unchanged. A completion that adds the missing species to a binary tree, and
+returns a fixed binary tree on all the species on any other input, has both properties. The
+statements hold for all such choices.
 -/
 
 @[expose] public noncomputable section

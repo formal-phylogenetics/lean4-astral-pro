@@ -490,10 +490,9 @@ from left, `Q →^{ψ_G(Q)} P`, to exactly one node `P` of `T`.
 
 The supplement's proof: of the two nodes of `T` that imply the topology `ab|cd` of `Q` (Lemma 1 of
 ASTRAL's supplement), only one has `α(a)` and `α(b)` in one part, where `{a, b}` is the cherry below
-the first anchor in postorder. Two steps are left unstated there and proved here: that one anchor
-comes first and holds a cherry of `Ω(G|Q)` (E8 in the report), and that no other node of `T` has `Q`
-mapped to it, since a node of `T` with `α(a), α(b)` in one part and `α(c)`, `α(d)` in the two others
-is one of the two (E9). -/
+the first anchor in postorder. The supplement leaves unstated that no other node of `T` has `Q`
+mapped to it, which holds since a node of `T` with `α(a), α(b)` in one part and `α(c)`, `α(d)` in the
+two others is one of the two (E9 in the report). -/
 theorem lemma3 (hG : G.IsTagged) {T : Finset (Finset X)} (hT : IsBinaryTree T)
     {Q : Finset (Fin G.m)} (hQ : G.IsSQ Q) (hM : G.Matches T Q) :
     ∃! P, P ∈ Astral.vertices T ∧ G.MapsLeft (G.anchorLCA Q) P Q := by

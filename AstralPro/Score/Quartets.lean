@@ -1098,7 +1098,7 @@ omit [Fintype X] in
 
 The proof checks the three conditions of Definition 7 for `Q₂`, as the supplement's points (i) to
 (iii) do. The supplement's first sentence, that `P` can anchor `Q₁` only if every species tree with
-the node `P` matches `Ω(G|Q₁)`, is false as written and is not used (E9 in the report). -/
+the node `P` matches `Ω(G|Q₁)`, is false as written and is not used (E8 in the report). -/
 theorem lemma1 (hG : G.IsTagged) {Q₁ Q₂ w : Finset (Fin G.m)} {P : Finset (Finset X)}
     (h₂ : G.IsSQ Q₂) (h : G.Equivalent Q₁ Q₂) (h₁ : G.MapsLeft w P Q₁) : G.MapsLeft w P Q₂ := by
   obtain ⟨hs₁, hw, hcan, u, hu, hfirst, B, hB, hsub⟩ := h₁

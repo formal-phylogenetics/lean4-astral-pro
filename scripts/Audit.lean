@@ -21,8 +21,8 @@ import all AstralPro.Defs
 import all AstralPro.Examples.Decide
 import all AstralPro.Examples.Dependence
 import all AstralPro.Examples.Figures
+import all AstralPro.External.LafondScornavacca2019.NPHard
 import all AstralPro.External.Mirarab2014.Lemma1
-import all AstralPro.External.Mirarab2014.NPHard
 import all AstralPro.External.Mirarab2014.Theorem2
 import all AstralPro.External.ZhangEtAl2018.PartitionBound
 import all AstralPro.GDL.Law
@@ -300,7 +300,7 @@ The traversal stops at them. -/
 meta def externalResults : List (String × Name) :=
   [("Mirarab et al. 2014, Supp. Lemma 1", ``External.Mirarab2014.lemma1),
    ("Mirarab et al. 2014, Theorem 2", ``External.Mirarab2014.theorem2_exact),
-   ("Mirarab et al. 2014, NP-hard", ``External.Mirarab2014.mqsst_npHard_binary),
+   ("Lafond, Scornavacca 2019, Theorem 1", ``External.LafondScornavacca2019.mqsst_npHard_binary),
    ("Kane, Tao 2017 (hypothesis)", ``External.ZhangEtAl2018.PartitionBound),
    ("Kane, Tao 2017, 3/p < 1.73", ``External.ZhangEtAl2018.three_div_p_lt)]
 

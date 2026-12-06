@@ -64,7 +64,7 @@ thm2:returns	claim	1	thm2,thm1
 sc:X	claim	1	thm2
 res:partial-root	claim	1	thm2,claim1
 sc:msc	claim	1	claim2,astral:thm2
-sc:nphard	claim	1	sc:reduce,astral:np-hard
+sc:nphard	claim	1	sc:reduce,lafond2019:thm:np-hard
 fig1:sq	example	0
 fig1:lca	example	0
 fig1:nonsq	example	0
@@ -80,7 +80,9 @@ disc:root	claim	0
 # Results of lean4-astral (Mirarab et al. 2014) that the proofs use, restated in AstralPro/External/Mirarab2014/.
 astral:supp:lemma1	lemma	0
 astral:thm2	theorem	0
-astral:np-hard	claim	0
+# Lafond and Scornavacca's theorem (2019, Theorem 1), formalized in lean4-astral, restated in
+# AstralPro/External/LafondScornavacca2019/.
+lafond2019:thm:np-hard	theorem	0
 # ASTRAL-III's running-time bound (Zhang et al. 2018, from Kane and Tao 2017), a hypothesis until lean4-astral-iii is
 # published.
 astral-iii:runtime	claim	0

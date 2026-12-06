@@ -317,8 +317,9 @@ The paper's argument (every SQ matches the species tree, Proposition 3) gives th
 tree is optimal on every input (`GDLModel.plScore_le`).
 
 Departure from the paper: consistency also needs that no other tree is optimal, which the paper's
-argument does not give, since samples on which another tree ties with the species tree have
-positive probability (E5 in the report). The proof adds this step. With probability tending to `1`,
+argument does not give: when the loss rate is positive, samples on which another tree ties with the
+species tree have positive probability (E5 in the report). The proof adds this step, the argument of
+DISCO's proof of its Theorem 1 (Willson et al., Syst. Biol. 2022). With probability tending to `1`,
 one of the families has the history with no event, whose gene tree has one gene in each species,
 only speciations and the topology of the species tree; there the per-locus score of a binary tree
 counts the quartet trees it shares with the species tree (Claim 2), and every other binary tree
@@ -346,7 +347,7 @@ theorem theorem2_returns (M : GDLModel X) {Ω : Type*} [MeasurableSpace Ω] {P :
 
 /-- **Restricting to `X`** (`sc:X`). ASTRAL-Pro with the search space of Algorithm 2 is statistically
 consistent under GDL, whatever ASTRAL-III's methods add to `X` and for every tree completion that
-leaves a tree on all the species unchanged: each bipartition of the species tree appears in `X` with
+leaves a binary tree on all the species unchanged: each bipartition of the species tree appears in `X` with
 probability tending to `1`.
 
 With probability tending to `1`, the unrooted species tree is the only optimal solution (Theorem 2)
@@ -358,7 +359,7 @@ theorem theorem2_buildX (M : GDLModel X) {Ω : Type*} [MeasurableSpace Ω] {P : 
     [IsProbabilityMeasure P] {H : ℕ → Ω → History} (hH : IsGDLSample M P H)
     (𝒳₃ : ℕ → Ω → Finset (Finset (Finset X))) (h𝒳₃ : ∀ k ω, ∀ b ∈ 𝒳₃ k ω, Astral.IsBipartition b)
     (complete : Finset (Finset X) → Finset (Finset X))
-    (hc : ∀ t, IsHierarchy t → complete t = t) :
+    (hc : ∀ t, IsBinaryHierarchy t → complete t = t) :
     Tendsto (fun k => P {ω | ProReturns (gdlTrees M H k ω)
       (buildX (gdlTrees M H k ω) (𝒳₃ k ω) complete) (unroot M.σ.clusters)}) atTop (𝓝 1) := by
   -- on the event of Theorem 2, ASTRAL-Pro returns the species tree unless no family has no event
@@ -398,7 +399,7 @@ theorem theorem2_buildX (M : GDLModel X) {Ω : Type*} [MeasurableSpace Ω] {P : 
     intro A hA
     refine mem_union_right _ (mem_biUnion.2 ⟨i₀, mem_univ _, ?_⟩)
     rw [hsample, singleton_biUnion,
-      hc _ ⟨M.σ.univ_mem, M.σ.singleton_mem, M.σ.nonempty_of_mem, M.σ.laminar⟩]
+      hc _ ⟨⟨M.σ.univ_mem, M.σ.singleton_mem, M.σ.nonempty_of_mem, M.σ.laminar⟩, M.binary⟩]
     have hU := hTs.isUnrootedTree
     refine mem_image.2 ⟨A, mem_filter.2 ⟨hA, hU.nonempty_of_mem hA, ?_⟩, rfl⟩
     exact hU.nonempty_of_mem (compl_mem_unroot.2 hA)
