@@ -472,6 +472,14 @@ Legried et al. (2021) under GDL, with the per-edge law of the process left abstr
   gene trees are rooted and tagged by Algorithm 1. What stands in the way: a wrong tag changes which
   quartets count, so the score of a gene tree is not bounded by that of the species tree on every
   sample; the argument would have to show that the errors are rare enough, or balanced.
+- **Sample complexity under GDL.** Theorem 2's argument rests on a family with no event, whose
+  probability decreases exponentially with the total length of the species tree. With correct tags
+  every class of SQs matches the species tree, so the solution of MLQST is the species tree as soon as
+  the families' classes include a representative quartet of each internal edge in the sense of
+  Erdős, Steel, Székely and Warnow (Random Struct. Algorithms 14 (1999), Lemma 2), which define the
+  tree; a bound on the number of families follows by a union bound over the edges, in terms of the
+  probability that a family has a class on such a quartet. One quartet around each edge does not
+  suffice (their Section 4.2).
 - **Consistency under DLCoal.** Open (the paper; Parsons et al. leave it open). The GDL model here
   has no coalescence; a formal DLCoal model would combine it with the multispecies coalescent of the
   collection's root library on each locus.
