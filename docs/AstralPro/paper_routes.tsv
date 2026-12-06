@@ -1,0 +1,76 @@
+# The routes of the proofs of ASTRAL-Pro (Zhang, Scornavacca, Molloy, Mirarab, Mol. Biol. Evol. 37(11) 2020, Materials
+# and Methods, with its Supplementary Material, "Proofs"), and of the results of other works that they cite: which results
+# each proof uses. Columns: label, environment, the paper proves it (1/0), results used.
+# The paper has no TeX source: the rows are written by hand, from the published text and the supplement. Every label is
+# assigned here and appears in the docstrings of the Lean results. Claims in running text have labels named after their
+# place (`mm:` the notations of Materials and Methods, `res:` the Results, `sc:` the section on statistical consistency,
+# `alg1:`, `alg2:` the algorithms, `fig1:`, `fig7:` the figure captions, `disc:` the Discussion). A claim that the paper
+# asserts without an argument has 0 in the third column. Results of other repositories carry their prefix.
+def1	definition	0
+def2	definition	0
+def3	definition	0
+def4	definition	0
+def5	definition	0
+def5:gene	definition	0
+def6	definition	0
+def7	definition	0
+def8	definition	0
+eq3	definition	0
+mm:anchors	claim	0
+mm:topologies	claim	0
+def2:equiv	claim	0
+prop1	proposition	1
+prop1:unrooted	claim	0	prop1
+prop2	proposition	1
+def5:missing	claim	0
+lemma1	lemma	1	prop1
+lemma2	lemma	1
+lemma3	lemma	1	astral:supp:lemma1
+lemma4	lemma	1	lemma1,lemma2,lemma3
+thm1	theorem	1	lemma4
+thm1:all-trees	claim	0	thm1
+res:restricted	claim	0	lemma4
+claim1	claim	1	claim1:general
+claim1:general	claim	1
+claim1:duploss	claim	0
+claim2	claim	1	lemma4
+claim2:score	claim	1	lemma4
+sc:reduce	claim	1
+claim3	claim	1	astral-iii:runtime
+claim3:unique	claim	0
+claim3:D	claim	0
+claim3:poly	claim	0	claim3
+alg1:score	claim	0
+alg1:cost	claim	0
+alg1:tags	claim	0
+alg1:time:tag	claim	0
+alg1:time	claim	0
+alg2:F	claim	0
+alg2:poly	claim	0
+prop3	proposition	1	prop3:reconciled,prop3:support
+prop3:reconciled	claim	1
+prop3:support	claim	0
+sc:max	claim	1	prop3
+thm2	theorem	1	prop3,sc:max
+thm2:returns	claim	1	thm2,thm1
+sc:X	claim	1	thm2
+res:partial-root	claim	1	thm2,claim1
+sc:msc	claim	1	claim2,astral:thm2
+sc:nphard	claim	1	sc:reduce,astral:np-hard
+fig1:sq	example	0
+fig1:lca	example	0
+fig1:nonsq	example	0
+fig1:equiv	example	0
+fig1:score	example	0
+fig7:anchors	example	0
+fig7:classes	example	0
+fig7:classes-z	example	0
+fig7:classes-xy	example	0
+disc:tags	claim	0
+# Results of lean4-astral (Mirarab et al. 2014) that the proofs use, restated in AstralPro/External/Mirarab2014/.
+astral:supp:lemma1	lemma	0
+astral:thm2	theorem	0
+astral:np-hard	claim	0
+# ASTRAL-III's running-time bound (Zhang et al. 2018, from Kane and Tao 2017), a hypothesis until lean4-astral-iii is
+# published.
+astral-iii:runtime	claim	0
