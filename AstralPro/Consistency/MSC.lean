@@ -1,7 +1,7 @@
 module
 
 public import AstralPro.Algorithm.Claim2
-public import AstralPro.External.Mirarab2014.Theorem2
+public import AstralIII.External.Mirarab2014.Results
 public import Astral.Approach.Relabel
 
 /-!

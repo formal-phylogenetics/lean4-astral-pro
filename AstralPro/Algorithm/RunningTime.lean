@@ -13,7 +13,8 @@ tripartitions tagged as speciations". By counting each unique gene tree triparti
 species tree tripartition, the dynamic program computes `w_pro` of each allowed tripartition with `D`
 evaluations of `QI_pro` (`wPro_eq_sum_unique`); the allowed tripartitions are the triples
 `(A₁, A₂, A)` of clusters of `X* ∪ {S}` with `A = A₁ ⊎ A₂`, at most `|X* ∪ {S}|^{3/p}` by Kane and
-Tao's bound, as in ASTRAL-III's analysis (a hypothesis until lean4-astral-iii is published).
+Tao's bound, as in ASTRAL-III's analysis (`External.ZhangEtAl2018.partitionBound`, from
+lean4-astral-iii).
 
 ## Conventions
 
@@ -85,59 +86,21 @@ theorem card_speciationTripartitions_le {k : ℕ} (𝒢 : Fin k → GeneTree X)
   card_biUnion_le.trans (sum_le_sum fun i _ => card_image_le.trans ((card_filter_le _ _).trans
     (Nat.le_of_succ_le (GeneTree.search_card_internal_lt (h𝒢 i)))))
 
-/-- Kane and Tao's bound, assumed for the families of sets in one universe, holds for the families
-of subsets of a finite type in any universe: relabelling the elements by `Fin n` changes neither the
-number of sets nor the number of triples. -/
-private theorem partitionBound_of_fintype.{u, v} (hKT : External.ZhangEtAl2018.PartitionBound.{v})
-    {α : Type u} [Fintype α] [DecidableEq α] (𝒜 : Finset (Finset α)) :
-    (#(External.ZhangEtAl2018.partitionTriples 𝒜) : ℝ) ≤
-      (#𝒜 : ℝ) ^ (3 / External.ZhangEtAl2018.p) := by
-  let e : α ≃ ULift.{v} (Fin (Fintype.card α)) := (Fintype.equivFin α).trans Equiv.ulift.symm
-  let E := e.finsetCongr
-  have hE : ∀ s t : Finset α, E s ∪ E t = E (s ∪ t) := fun s t => by
-    simp only [E, Equiv.finsetCongr_apply, map_union]
-  have hD : ∀ s t : Finset α, Disjoint (E s) (E t) ↔ Disjoint s t := fun s t => by
-    simp only [E, Equiv.finsetCongr_apply, disjoint_map]
-  have hcard : #(𝒜.map E.toEmbedding) = #𝒜 := card_map _
-  have htri : #(External.ZhangEtAl2018.partitionTriples (𝒜.map E.toEmbedding)) =
-      #(External.ZhangEtAl2018.partitionTriples 𝒜) := by
-    refine (card_nbij' (fun t => (E.symm t.1, E.symm t.2.1, E.symm t.2.2))
-      (fun t => (E t.1, E t.2.1, E t.2.2)) ?_ ?_ ?_ ?_)
-    · intro t ht
-      simp only [External.ZhangEtAl2018.partitionTriples, mem_coe, mem_filter, mem_product,
-        mem_map_equiv] at ht ⊢
-      obtain ⟨⟨h1, h2, h3⟩, hd, hu⟩ := ht
-      refine ⟨⟨h1, h2, h3⟩, ?_, ?_⟩
-      · rwa [← hD, E.apply_symm_apply, E.apply_symm_apply]
-      · apply E.injective
-        rw [← hE, E.apply_symm_apply, E.apply_symm_apply, E.apply_symm_apply, hu]
-    · intro t ht
-      simp only [External.ZhangEtAl2018.partitionTriples, mem_coe, mem_filter, mem_product,
-        mem_map_equiv, E.symm_apply_apply] at ht ⊢
-      obtain ⟨⟨h1, h2, h3⟩, hd, hu⟩ := ht
-      exact ⟨⟨h1, h2, h3⟩, (hD _ _).2 hd, by rw [hE, hu]⟩
-    · intro t _
-      simp
-    · intro t _
-      simp
-  have := hKT (ULift.{v} (Fin (Fintype.card α))) (𝒜.map E.toEmbedding)
-  rwa [htri, hcard] at this
-
-/-- **Claim 3** (`claim3`). Under Kane and Tao's bound, the dynamic program of ASTRAL-Pro with a set
-`𝒳` of bipartitions takes at most `D · (2|X| + 1)^1.73` operations, `O(D|X|^1.73)`. -/
-theorem claim3 (hKT : External.ZhangEtAl2018.PartitionBound) {k : ℕ} (𝒢 : Fin k → GeneTree X)
+/-- **Claim 3** (`claim3`). The dynamic program of ASTRAL-Pro with a set `𝒳` of bipartitions takes
+at most `D · (2|X| + 1)^1.73` operations, `O(D|X|^1.73)`. -/
+theorem claim3 {k : ℕ} (𝒢 : Fin k → GeneTree X)
     {𝒳 : Finset (Finset (Finset X))} (h𝒳 : ∀ b ∈ 𝒳, Astral.IsBipartition b) :
     (proOperations 𝒢 (Astral.sides 𝒳) : ℝ) ≤
       #(speciationTripartitions 𝒢) * ((2 * #𝒳 + 1 : ℕ) : ℝ) ^ (1.73 : ℝ) := by
   set 𝒞 := Astral.sides 𝒳
   -- the allowed tripartition `(A, A')` gives the triple `(A', A - A', A)` of clusters of `X* ∪ {S}`
   have hinj : #(Astral.allowedTripartitions 𝒞) ≤
-      #(External.ZhangEtAl2018.partitionTriples (insert univ 𝒞)) := by
+      #(External.KaneTao2017.partitionTriples (insert univ 𝒞)) := by
     refine card_le_card_of_injOn (fun q => (q.2, q.1 \ q.2, q.1)) (fun q hq => ?_)
       (fun q _ q' _ h => ?_)
     · obtain ⟨hmem, hss, hdiff⟩ := mem_filter.1 hq
       obtain ⟨h1, h2⟩ := mem_product.1 hmem
-      simp only [External.ZhangEtAl2018.partitionTriples, mem_coe, mem_filter, mem_product]
+      simp only [External.KaneTao2017.partitionTriples, mem_coe, mem_filter, mem_product]
       exact ⟨⟨mem_insert_of_mem h2, mem_insert_of_mem hdiff, h1⟩, disjoint_sdiff,
         union_sdiff_of_subset hss.subset⟩
     · simp only [Prod.mk.injEq] at h
@@ -155,9 +118,9 @@ theorem claim3 (hKT : External.ZhangEtAl2018.PartitionBound) {k : ℕ} (𝒢 : F
     exact_mod_cast card_pos.2 (insert_nonempty _ _)
   have hbound : (#(Astral.allowedTripartitions 𝒞) : ℝ) ≤ ((2 * #𝒳 + 1 : ℕ) : ℝ) ^ (1.73 : ℝ) :=
     calc (#(Astral.allowedTripartitions 𝒞) : ℝ)
-        ≤ #(External.ZhangEtAl2018.partitionTriples (insert univ 𝒞)) := by exact_mod_cast hinj
-      _ ≤ (#(insert univ 𝒞) : ℝ) ^ (3 / External.ZhangEtAl2018.p) :=
-        partitionBound_of_fintype hKT _
+        ≤ #(External.KaneTao2017.partitionTriples (insert univ 𝒞)) := by exact_mod_cast hinj
+      _ ≤ (#(insert univ 𝒞) : ℝ) ^ (3 / External.KaneTao2017.p) :=
+        External.ZhangEtAl2018.partitionBound _
       _ ≤ (#(insert univ 𝒞) : ℝ) ^ (1.73 : ℝ) :=
         Real.rpow_le_rpow_of_exponent_le hone External.ZhangEtAl2018.three_div_p_lt.le
       _ ≤ ((2 * #𝒳 + 1 : ℕ) : ℝ) ^ (1.73 : ℝ) :=
@@ -169,8 +132,7 @@ theorem claim3 (hKT : External.ZhangEtAl2018.PartitionBound) {k : ℕ} (𝒢 : F
 `O(nN)` when ASTRAL-III's methods give `O(nN)` bipartitions, the running time is `O(D(nN)^1.73)`,
 and with `D ≤ N` (`card_speciationTripartitions_le`) polynomial in the number of species and of
 genes. -/
-theorem claim3_buildX (hKT : External.ZhangEtAl2018.PartitionBound) {k : ℕ}
-    (𝒢 : Fin k → GeneTree X) (h𝒢 : ∀ i, (𝒢 i).IsTagged) (𝒳₃ : Finset (Finset (Finset X)))
+theorem claim3_buildX {k : ℕ} (𝒢 : Fin k → GeneTree X) (h𝒢 : ∀ i, (𝒢 i).IsTagged) (𝒳₃ : Finset (Finset (Finset X)))
     (h𝒳₃ : ∀ b ∈ 𝒳₃, Astral.IsBipartition b) (complete : Finset (Finset X) → Finset (Finset X))
     (hc : ∀ t, IsBinaryHierarchy (complete t)) :
     (proOperations 𝒢 (Astral.sides (buildX 𝒢 𝒳₃ complete)) : ℝ) ≤
@@ -188,7 +150,7 @@ theorem claim3_buildX (hKT : External.ZhangEtAl2018.PartitionBound) {k : ℕ}
   have hX := card_buildX_le 𝒢 h𝒢 𝒳₃ complete hc
   calc (proOperations 𝒢 (Astral.sides (buildX 𝒢 𝒳₃ complete)) : ℝ)
       ≤ #(speciationTripartitions 𝒢) * ((2 * #(buildX 𝒢 𝒳₃ complete) + 1 : ℕ) : ℝ) ^ (1.73 : ℝ) :=
-        claim3 hKT 𝒢 h𝒳
+        claim3 𝒢 h𝒳
     _ ≤ #(speciationTripartitions 𝒢) *
         ((2 * (#𝒳₃ + 2 * Fintype.card X * ∑ i, (𝒢 i).m) + 1 : ℕ) : ℝ) ^ (1.73 : ℝ) := by
         gcongr

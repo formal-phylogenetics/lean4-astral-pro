@@ -17,7 +17,7 @@ project:
     the counting formula (3) for w_pro; Theorem 1 (the dynamic program solves MLQST, exactly and on a
     set X of bipartitions); Claim 1 (rerooting along speciations keeps the score, the classes and the
     outputs); Claim 2 (with only speciations, ASTRAL-Pro and ASTRAL return the same trees); Claim 3
-    (running time, conditional on Kane and Tao's bound); the costs, tags and running times of
+    (running time); the costs, tags and running times of
     Algorithm 1 and the bounds of Algorithm 2; Proposition 3 and Theorem 2 (statistical consistency
     under the GDL model of gene duplication and loss, also with Algorithm 2's search space and with
     partially correct rootings); the NP-hardness of MLQST; consistency under the multispecies
@@ -58,7 +58,7 @@ sources:
     type: "article"
     location: "Bioinformatics 30(17) (2014) i541-i548, https://doi.org/10.1093/bioinformatics/btu462"
     relationship: "background"
-    note: "Supplement Lemma 1 (a quartet tree maps to exactly two nodes) and Theorem 2 (consistency under the multispecies coalescent), stated in AstralPro/External/Mirarab2014 and proved from the formalization of that paper, lean4-astral."
+    note: "Supplement Lemma 1 (a quartet tree maps to exactly two nodes) and Theorem 2 (consistency under the multispecies coalescent), restated in the namespace External.Mirarab2014 by the formalizations of ASTRAL-II and ASTRAL-III in this collection, which this repository uses through lean4-astral-iii, and proved from the formalization of that paper, lean4-astral."
   - title: "On the Weighted Quartet Consensus problem"
     authors:
       - "Manuel Lafond"
@@ -95,7 +95,7 @@ sources:
     type: "article"
     location: "Electron. J. Combin. 24(2) (2017) P2.31"
     relationship: "background"
-    note: "Theorem 1, which ASTRAL-III's running-time argument and Claim 3 use; a named hypothesis (External.ZhangEtAl2018.PartitionBound) of Claim 3 only, proved in the formalization of ASTRAL-III in this collection."
+    note: "Theorem 1, which ASTRAL-III's running-time argument and Claim 3 use (External.ZhangEtAl2018.partitionBound), proved in the formalization of ASTRAL-III in this collection, which this repository requires."
 
 related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
@@ -104,6 +104,9 @@ related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-astral"
     relationship: "dependency"
     note: "The formalization of ASTRAL (Mirarab et al. 2014), which proves the results of ASTRAL that ASTRAL-Pro's proofs use, including the NP-hardness of MQSST."
+  - id: "https://github.com/formal-phylogenetics/lean4-astral-iii"
+    relationship: "dependency"
+    note: "The formalization of ASTRAL-III (Zhang et al. 2018), which proves Kane and Tao's bound on partitioning clusters and its exponent, which Claim 3 uses."
 
 status:
   scope: >-
@@ -111,8 +114,7 @@ status:
     paper's arguments, except Theorem 2, which adds the step that the species tree is the only
     optimum (the argument of DISCO's proof of its Theorem 1), missing from the paper's argument.
     Claim 2 is proved for gene trees in which every species has a gene; with missing species, the
-    objectives of ASTRAL-Pro and ASTRAL are proved equal. Claim 3 is conditional on Kane and Tao's bound, a named hypothesis
-    until the formalization of ASTRAL-III is published. MLQST is read over binary species trees,
+    objectives of ASTRAL-Pro and ASTRAL are proved equal. MLQST is read over binary species trees,
     Claim 2 as "both methods return the same trees", Proposition 2's shared ancestral locus as the
     descent of loci; running times are counts of operations; the GDL model is defined as Arvestad et
     al. (2003) describe it, conditioned on a surviving gene. The experiments are not formalized.
@@ -140,8 +142,7 @@ fidelity:
     returned trees are also optimal over all trees); Definition 2's "either ... either" as "for every
     choice"; Proposition 2's shared ancestral locus as the descent of the loci of the genes from the
     locus of the anchor LCA; Claim 2 as "both methods, on the same X, return the same trees", for gene
-    trees in which every species has a gene, as the formalization of ASTRAL needs; Claim 3 conditional
-    on Kane and Tao's bound; Claim 2 for gene trees in which every species has a gene. Proofs
+    trees in which every species has a gene, as the formalization of ASTRAL needs. Proofs
     (Section 7): every proof follows the paper's argument, except Theorem 2's: the paper's argument
     gives an optimum, not the only one (E5), and the proof adds that with probability tending to 1 a
     family has no duplication and no loss, on whose gene tree every other binary tree scores less (the

@@ -91,6 +91,8 @@ LIBRARIES = {
     'Astral': 'https://github.com/formal-phylogenetics/lean4-astral/blob/',
     'Allman2011': 'https://github.com/formal-phylogenetics/lean4-allman2011/blob/',
     'Complexity': 'https://github.com/vltanh/lean4-complexity/blob/',
+    'AstralII': 'https://github.com/formal-phylogenetics/lean4-astral-ii/blob/',
+    'AstralIII': 'https://github.com/formal-phylogenetics/lean4-astral-iii/blob/',
 }
 # ---------------------------------------------------------------------------------------------
 

@@ -3,7 +3,7 @@ module
 public import AstralPro.Score.Lemma2
 public import AstralPro.Score.AnchorLCA
 public import Astral.Approach.Tripartitions
-public import AstralPro.External.Mirarab2014.Lemma1
+public import AstralIII.External.Mirarab2014.Results
 
 /-!
 # Lemmas 3 and 4: the weights `w_pro` add up to the per-locus quartet score
@@ -536,10 +536,15 @@ theorem lemma3 (hG : G.IsTagged) {T : Finset (Finset X)} (hT : IsBinaryTree T)
   obtain ⟨x₁, x₂, -, hxe⟩ := card_eq_two.1 hx2
   obtain ⟨y₁, y₂, -, hye⟩ := card_eq_two.1 hsx2
   -- Mirarab et al. 2014: exactly two nodes `u'`, `v'` of `T` imply the quartet tree
-  obtain ⟨u', -, v', hv', -, hiff, hsu, hsv⟩ := External.Mirarab2014.lemma1 hT hd
+  obtain ⟨u', v', -, hf, hsu, hsv⟩ := External.Mirarab2014.lemma1 hT.isUnrootedTree hd
     (x₁ := x₁) (x₂ := x₂) (y₁ := y₁) (y₂ := y₂) (by rw [← hxe]; exact mem_insert_self _ _)
     (by rw [← hye]; exact mem_insert_of_mem (mem_singleton_self _))
     (by rw [← hxe, ← hye]; exact hne)
+  have hmem : ∀ P, P ∈ Astral.vertices T ∧ Astral.IsAnchoredAtVertex P q ↔ P = u' ∨ P = v' :=
+    fun P => by simpa only [mem_filter, mem_insert, mem_singleton] using Finset.ext_iff.1 hf P
+  have hv' : v' ∈ Astral.vertices T := ((hmem v').2 (Or.inr rfl)).1
+  have hiff : ∀ P ∈ Astral.vertices T, Astral.IsAnchoredAtVertex P q ↔ P = u' ∨ P = v' :=
+    fun P hP => ⟨fun h => (hmem P).1 ⟨hP, h⟩, fun h => ((hmem P).2 h).2⟩
   have hys : ({y₁, y₂} : Finset X) ⊆ s := hye ▸ sdiff_subset
   refine ⟨v', ⟨hv', hQ, rfl, ?_, u, hu, hfu, ?_⟩, ?_⟩
   · -- `v'` has `α(c)`, `α(d)` in two parts and `α(a)`, `α(b)` in the third: it can anchor `Q`

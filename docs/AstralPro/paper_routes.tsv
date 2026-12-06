@@ -43,7 +43,7 @@ claim1:outputs	claim	1	claim1:classes
 claim2:quartets	claim	1
 sc:reduce	claim	1	claim2:quartets
 claim2	claim	1	lemma4,sc:reduce
-claim3	claim	1	astral-iii:runtime
+claim3	claim	1	astral-iii:kanetao:thm1,astral-iii:kanetao:exponent
 claim3:unique	claim	0
 claim3:D	claim	0
 claim3:poly	claim	0	claim3
@@ -83,6 +83,7 @@ astral:thm2	theorem	0
 # Lafond and Scornavacca's theorem (2019, Theorem 1), formalized in lean4-astral, restated in
 # AstralPro/External/LafondScornavacca2019/.
 lafond2019:thm:np-hard	theorem	0
-# ASTRAL-III's running-time bound (Zhang et al. 2018, from Kane and Tao 2017), a hypothesis until lean4-astral-iii is
-# published.
-astral-iii:runtime	claim	0
+# Kane and Tao's Theorem 1 and its exponent (2017), which ASTRAL-III's running-time argument (Zhang et al. 2018) uses,
+# formalized in lean4-astral-iii, restated in AstralPro/External/ZhangEtAl2018/.
+astral-iii:kanetao:thm1	theorem	0
+astral-iii:kanetao:exponent	claim	0

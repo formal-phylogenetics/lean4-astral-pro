@@ -22,8 +22,6 @@ import all AstralPro.Examples.Decide
 import all AstralPro.Examples.Dependence
 import all AstralPro.Examples.Figures
 import all AstralPro.External.LafondScornavacca2019.NPHard
-import all AstralPro.External.Mirarab2014.Lemma1
-import all AstralPro.External.Mirarab2014.Theorem2
 import all AstralPro.External.ZhangEtAl2018.PartitionBound
 import all AstralPro.GDL.Law
 import all AstralPro.GDL.Model
@@ -258,6 +256,47 @@ import all Complexity.CyclicOrdering.GalilMegiddo.Reduction
 import all Complexity.CyclicOrdering.Problem
 import all Complexity.CyclicOrdering.Statement
 import all Complexity.SAT.Defs
+import all AstralII.Background.Score
+import all AstralII.Background.Theorem1
+import all AstralII.Background.Tripartitions
+import all AstralII.Bridge
+import all AstralII.Defs
+import all AstralII.External.Allman2011.FourTaxa
+import all AstralII.External.Mirarab2014.Theorems
+import all AstralII.External.Mirarab2014.Tripartitions
+import all AstralII.Method.Additions
+import all AstralII.Method.Consensus
+import all AstralII.Method.Consistency
+import all AstralII.Method.Polytomies
+import all AstralII.Method.Resolve
+import all AstralII.Method.RunningTime
+import all AstralII.Method.Similarity
+import all AstralII.Method.Upgma
+import all AstralII.Method.Weight
+import all AstralII.Trees
+import all AstralIII.AlphaPruning
+import all AstralIII.AlphaTrimming
+import all AstralIII.AlphaTrimmingCode
+import all AstralIII.Background
+import all AstralIII.Bridge
+import all AstralIII.Defs
+import all AstralIII.Evaluation
+import all AstralIII.External.Allman2011.FourTaxa
+import all AstralIII.External.KaneTao2017.Convolution
+import all AstralIII.External.KaneTao2017.Defs
+import all AstralIII.External.KaneTao2017.Entropy
+import all AstralIII.External.KaneTao2017.OneDim
+import all AstralIII.External.KaneTao2017.Sharpness
+import all AstralIII.External.KaneTao2017.Theorem1
+import all AstralIII.External.Mirarab2014.Results
+import all AstralIII.External.MirarabWarnow2015.WeightFormula
+import all AstralIII.Notation
+import all AstralIII.Polytomies
+import all AstralIII.Polytree
+import all AstralIII.RunningTime
+import all AstralIII.SearchSpace
+import all AstralIII.Trees
+import all AstralIII.Trimming
 
 /-!
 # Axiom and dependency audit
@@ -301,8 +340,8 @@ meta def externalResults : List (String × Name) :=
   [("Mirarab et al. 2014, Supp. Lemma 1", ``External.Mirarab2014.lemma1),
    ("Mirarab et al. 2014, Theorem 2", ``External.Mirarab2014.theorem2_exact),
    ("Lafond, Scornavacca 2019, Theorem 1", ``External.LafondScornavacca2019.mqsst_npHard_binary),
-   ("Kane, Tao 2017 (hypothesis)", ``External.ZhangEtAl2018.PartitionBound),
-   ("Kane, Tao 2017, 3/p < 1.73", ``External.ZhangEtAl2018.three_div_p_lt)]
+   ("Kane, Tao 2017, Theorem 1 (lean4-astral-iii)", ``External.ZhangEtAl2018.partitionBound),
+   ("Kane, Tao 2017, 3/p < 1.73 (lean4-astral-iii)", ``External.ZhangEtAl2018.three_div_p_lt)]
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=
@@ -411,7 +450,8 @@ meta def usedConstants (env : Environment) (c : Name) : Array Name :=
   | none => #[]
 
 /-- The external results reached from `root` through constants of the library, without looking
-inside the proofs of the external results themselves. `deps` caches the constants of the library
+inside the proofs of the external results themselves, which may belong to a library that this one
+requires. `deps` caches the constants of the library
 that each constant uses, across calls. -/
 meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (Array Name))
     (root : Name) :
@@ -433,7 +473,7 @@ meta def externalUses (env : Environment) (library : NameSet) (deps : NameMap (A
         continue
       let ds := match deps.find? c with
         | some ds => ds
-        | none => (usedConstants env c).filter library.contains
+        | none => (usedConstants env c).filter fun d => library.contains d || externals.contains d
       deps := deps.insert c ds
       for d in ds do
         if !visited.contains d then stack := d :: stack

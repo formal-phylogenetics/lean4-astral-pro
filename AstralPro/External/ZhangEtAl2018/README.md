@@ -17,12 +17,12 @@ clusters with `A = A₁ ⊎ A₂`; Kane and Tao's Theorem 1 bounds that number b
 
 ## In Lean
 
-| Lean | Statement | Status |
-| --- | --- | --- |
-| [`PartitionBound`](PartitionBound.lean) | Kane and Tao 2017, Theorem 1: `#{(A₁, A₂, A) ∈ 𝒜³ : A = A₁ ⊎ A₂} ≤ #𝒜^{3/p}` for every finite family `𝒜` of finite sets | a hypothesis of Claim 3 |
-| [`three_div_p_lt`](PartitionBound.lean) | `3/p < 1.73` | proved |
+The ASTRAL-III paper, with Kane and Tao's theorem, is formalized in
+[lean4-astral-iii](https://github.com/formal-phylogenetics/lean4-astral-iii), which this repository
+requires. The statements below use its `p` and `partitionTriples` (`External.KaneTao2017`) and are
+proved from its theorems.
 
-The ASTRAL-III paper, with Kane and Tao's theorem, is formalized in its own repository of the
-collection, lean4-astral-iii. Until that repository is published, `PartitionBound` is a named
-hypothesis of the statements that use it ([`AstralPro.claim3`](../../Algorithm/RunningTime.lean#L128), [`AstralPro.claim3_buildX`](../../Algorithm/RunningTime.lean#L172)); then this
-module requires it and proves `PartitionBound` from its theorem.
+| Lean | Statement | Proof |
+| --- | --- | --- |
+| [`partitionBound`](PartitionBound.lean) | Kane and Tao 2017, Theorem 1: `#{(A₁, A₂, A) ∈ 𝒜³ : A = A₁ ⊎ A₂} ≤ #𝒜^{3/p}` for every finite family `𝒜` of finite sets | lean4-astral-iii's [`External.KaneTao2017.theorem1`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/64b5db1545fe9bb508dac85e3374bb55623073c3/AstralIII/External/KaneTao2017/Theorem1.lean#L176) |
+| [`three_div_p_lt`](PartitionBound.lean) | `3/p < 1.73` | lean4-astral-iii's [`External.KaneTao2017.three_div_p_bounds`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/64b5db1545fe9bb508dac85e3374bb55623073c3/AstralIII/External/KaneTao2017/Theorem1.lean#L195), `3/p < 1.726` |
