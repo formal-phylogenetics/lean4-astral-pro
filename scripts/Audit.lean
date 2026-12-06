@@ -14,6 +14,7 @@ import all AstralPro.Algorithm.RunningTime
 import all AstralPro.Algorithm.SearchSpace
 import all AstralPro.Algorithm.TagAndRoot
 import all AstralPro.Algorithm.Theorem1
+import all AstralPro.Algorithm.TreeWeight
 import all AstralPro.Bridge
 import all AstralPro.Consistency.MSC
 import all AstralPro.Defs
