@@ -46,18 +46,20 @@ How it was made:
   did not list and Theorem 2's added step unreported as a departure; and the report's findings and
   literature (one sub-agent), which found that two hypotheses on Algorithm 2's tree completion could
   not hold together, that Claim 2's scope was overstated, that the cited NP-hardness belongs to Lafond
-  and Scornavacca, and errors in the account of the literature. Their findings were applied.
+  and Scornavacca, and errors in the account of the literature. Their findings were applied. One more
+  sub-agent checked the directions of the report's Section 11 against the literature.
 
 Figures, from 2026-12-05 22:51 CST (UTC-06:00) to the commit that completes [`REPORT.md`](REPORT.md)
-(2026-12-06 01:29 CST):
+(2026-12-06 02:05 CST):
 
-- elapsed time: 2.6 hours;
-- sub-agents: 17, all launched by the main session (one to find the GDL model's definition, the
-  statement reviewer, twelve provers, the literature search, the proof reviewer and the report
-  checker), at most 14 running at once, 6 resumptions, 5.7 hours of working time in total;
-- sub-agents: 1,223 tool calls; tokens: 2.16 M output, 5.68 M input, 225 M cache reads;
-- main session: 410 tool calls; tokens: 0.62 M output, 1.29 M input, 191 M cache reads;
-- model calls: Claude Opus 5.5, 408 by the main session and 1,167 by the sub-agents.
+- elapsed time: 3.2 hours;
+- sub-agents: 18, all launched by the main session (one to find the GDL model's definition, the
+  statement reviewer, twelve provers, the literature search, the proof reviewer, the report checker
+  and the checker of Section 11), at most 14 running at once, 6 resumptions, 6.2 hours of working
+  time in total;
+- sub-agents: 1,320 tool calls; tokens: 2.31 M output, 6.05 M input, 243 M cache reads;
+- main session: 475 tool calls; tokens: 0.68 M output, 1.41 M input, 218 M cache reads;
+- model calls: Claude Opus 5.5, 469 by the main session and 1,258 by the sub-agents.
 
 The figures come from the session transcript (the skill's `scripts/session_stats.py`). They leave
 out the maintainer's time and the other sessions of the ASTRAL family that ran at the same time.
