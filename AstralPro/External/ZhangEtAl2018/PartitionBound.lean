@@ -34,7 +34,8 @@ def partitionTriples {α : Type*} [DecidableEq α] (𝒜 : Finset (Finset α)) :
     Finset (Finset α × Finset α × Finset α) :=
   (𝒜 ×ˢ 𝒜 ×ˢ 𝒜).filter fun t => Disjoint t.1 t.2.1 ∧ t.1 ∪ t.2.1 = t.2.2
 
-/-- **Kane and Tao 2017, Theorem 1**, as ASTRAL-III's running-time argument uses it: for every finite
+/-- **Kane and Tao 2017, Theorem 1** (`astral-iii:runtime`), as ASTRAL-III's running-time argument
+uses it: for every finite
 family `𝒜` of finite sets, the number of triples `(A₁, A₂, A) ∈ 𝒜³` with `A = A₁ ⊎ A₂` is at most
 `|𝒜|^{3/p}`. A hypothesis until lean4-astral-iii, which proves it, is published. -/
 def PartitionBound : Prop :=

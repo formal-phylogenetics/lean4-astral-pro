@@ -852,7 +852,7 @@ theorem quartets_not_mem_of_label_eq (hG : G.IsTagged) {W : Finset (Fin G.m)} {a
     (mem_image_of_mem _ hdu₂)
 
 omit [Fintype X] in
-/-- **The proof of Proposition 1.** Let `{a, b, c, d}` and `Q₂` be equivalent SQs, where `a, b`
+/-- **The proof of Proposition 1** (`prop1`). Let `{a, b, c, d}` and `Q₂` be equivalent SQs, where `a, b`
 are below one child `W₁` of a node `W`, `c` below the other child `W₂`, and `d` outside `W`
 (unbalanced) or below `W₂` (balanced), so that `W` is the anchor LCA of both. The genes
 `a', b', c', d'` of `Q₂` in the species of `a, b, c, d` are placed in the same way: `a', b'` below

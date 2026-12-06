@@ -33,9 +33,12 @@ res:restricted	claim	0	lemma4
 claim1	claim	1	claim1:general
 claim1:general	claim	1
 claim1:duploss	claim	0
-claim2	claim	1	lemma4
-claim2:score	claim	1	lemma4
-sc:reduce	claim	1
+# Claim 2's sketch: with only speciations each quartet is an SQ alone in its class (claim2:quartets), so
+# each quartet is counted once and the objective is ASTRAL's (sc:reduce, stated again in "Statistical
+# Consistency"); with Lemma 4 the sums of the weights over a tree agree.
+claim2:quartets	claim	1
+sc:reduce	claim	1	claim2:quartets
+claim2	claim	1	lemma4,sc:reduce
 claim3	claim	1	astral-iii:runtime
 claim3:unique	claim	0
 claim3:D	claim	0

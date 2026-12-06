@@ -1,0 +1,22 @@
+{
+  "challenge_module": "AstralPro.Challenge",
+  "solution_module": "AstralPro.Solution",
+  "theorem_names": [
+    "AstralProChallenge.prop1",
+    "AstralProChallenge.lemma2",
+    "AstralProChallenge.lemma4",
+    "AstralProChallenge.theorem1",
+    "AstralProChallenge.theorem1_all_trees",
+    "AstralProChallenge.claim1",
+    "AstralProChallenge.prop3",
+    "AstralProChallenge.theorem2",
+    "AstralProChallenge.theorem2_returns",
+    "AstralProChallenge.hasSum_condLaw",
+    "AstralProChallenge.law_quiet",
+    "AstralProChallenge.exists_isGDLSample",
+    "AstralProChallenge.figure1"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

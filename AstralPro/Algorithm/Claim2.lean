@@ -120,7 +120,7 @@ private theorem claim2_isSQ (hG : G.IsTagged) (hS : G.OnlySpeciations) {Q : Fins
 
 end GeneTree
 
-/-- **The objective with only speciations** (`sc:reduce`, Claim 2). On a gene tree with only
+/-- **The objective with only speciations** (`claim2:quartets`, Claim 2). On a gene tree with only
 speciation nodes, the per-locus score of `T` is the number of quartets of genes whose tree on species
 matches `T`: the quartet score with missing species, whatever the rooting. -/
 theorem plScore_eq_quartets {G : GeneTree X} (hG : G.IsTagged) (hS : G.OnlySpeciations)
@@ -346,7 +346,7 @@ private theorem claim2_card_matches (hG : G.IsTagged) (hb : Function.Bijective G
 
 end GeneTree
 
-/-- **The MQSST objective** (`claim2:score`, Claim 2). For gene trees with only speciations in which
+/-- **The MQSST objective** (`sc:reduce`, Claim 2). For gene trees with only speciations in which
 every species has a gene (so exactly one: only speciations make the labels injective), the per-locus
 score of a binary tree is ASTRAL's quartet score of it with respect to the unrooted gene trees.
 ASTRAL's score, as lean4-astral formalizes it, takes gene trees on all the species; with missing

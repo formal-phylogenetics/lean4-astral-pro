@@ -1,3 +1,5 @@
 # Differences between the routes of the formal proofs and the paper's proofs, each with its reason.
 # Format: label<TAB>±other<TAB>reason. See the report, docs/AstralPro/REPORT.md. The routes of the paper are in
 # docs/AstralPro/paper_routes.tsv. A row with the label `*` records a result used without citation throughout.
+*	+mm:anchors	The notation of Materials and Methods: a quartet of a binary rooted tree has two anchors. The proofs of Lemmas 2, 3 and 4 use it throughout without citing it.
+*	+mm:topologies	The notation of Materials and Methods: a quartet has the unbalanced or the balanced topology. The case analyses of Lemma 2 and of the proof of Proposition 3 are this dichotomy, used without citing it.
