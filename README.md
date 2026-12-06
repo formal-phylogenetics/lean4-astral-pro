@@ -1,5 +1,7 @@
 # ASTRAL-Pro (Zhang et al. 2020), in Lean
 
+[![Lean Action CI](https://github.com/formal-phylogenetics/lean4-astral-pro/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-phylogenetics/lean4-astral-pro/actions/workflows/lean_action_ci.yml)
+
 This repository is a Lean 4 formalization of Chao Zhang, Celine Scornavacca, Erin K. Molloy and
 Siavash Mirarab (2020), "ASTRAL-Pro: Quartet-Based Species-Tree Inference despite Paralogy",
 Molecular Biology and Evolution 37(11), 3292-3307,
