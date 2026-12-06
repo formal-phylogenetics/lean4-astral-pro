@@ -300,8 +300,8 @@ theorem tag_operations_le (H : Finset (Finset L)) (hH : IsBinaryHierarchy H) :
         exact Nat.mul_le_mul_right _ (Nat.sub_le _ 1)
 
 /-- **The running time of `TAGANDROOT`** (`alg1:time`, "cubic time to find an optimal rooting"). Over
-the rootings on the `2m - 3` edges of a binary unrooted tree with `m ≥ 2` genes, at most `2m³`
-operations. -/
+the sides of the `2m - 3` edges of a binary unrooted tree with `m ≥ 2` genes, each rooting counted
+twice, at most `2m³` operations. -/
 theorem tagAndRoot_operations_le (T : Finset (Finset L)) (hT : IsBinaryTree T) :
     ∑ C ∈ T, ∑ U ∈ (rerootClusters T C).filter (fun U => 2 ≤ #U), #U ≤
       2 * Fintype.card L ^ 3 := by

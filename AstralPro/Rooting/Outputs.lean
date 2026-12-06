@@ -2,6 +2,7 @@ module
 
 public import AstralPro.Rooting.Claim1
 public import AstralPro.Algorithm.Theorem1
+public import AstralPro.Algorithm.TreeWeight
 
 /-!
 # Claim 1 for the classes and for the outputs
@@ -33,8 +34,9 @@ theorem GeneTree.claim1_classes {G : GeneTree X} (hG : G.IsTagged) {C : Finset (
     (hC : C ∈ G.clusters) (hCu : C ≠ univ) (hpath : ∀ V ∈ G.internal, C ⊂ V → G.spec V = true)
     (Q₁ Q₂ : Finset (Fin G.m)) :
     ((G.reroot C).IsSQ Q₁ ↔ G.IsSQ Q₁) ∧
-      (G.IsSQ Q₁ → G.IsSQ Q₂ → ((G.reroot C).Equivalent Q₁ Q₂ ↔ G.Equivalent Q₁ Q₂)) := by
-  sorry
+      (G.IsSQ Q₁ → G.IsSQ Q₂ → ((G.reroot C).Equivalent Q₁ Q₂ ↔ G.Equivalent Q₁ Q₂)) :=
+  ⟨GeneTree.root_isSQ_reroot_iff hG hC hCu hpath, fun h₁ h₂ =>
+    and_congr_right fun hs => GeneTree.root_anchorLCA_reroot_iff hG hC hCu hpath h₁ h₂ hs⟩
 
 /-- **The outputs depend only on the scores.** For tagged gene trees `𝒢` and `𝒢'` such that every
 binary tree has the same per-locus score with respect to both, ASTRAL-Pro returns the same trees on
@@ -43,7 +45,24 @@ theorem outputs_eq_of_plScore_eq {k k' : ℕ} (𝒢 : Fin k → GeneTree X) (�
     (h𝒢 : ∀ i, (𝒢 i).IsTagged) (h𝒢' : ∀ i, (𝒢' i).IsTagged)
     (h : ∀ T, IsBinaryTree T → plScore 𝒢 T = plScore 𝒢' T) (𝒳 : Finset (Finset (Finset X)))
     (T : Finset (Finset X)) : IsProOutput 𝒢 𝒳 T ↔ IsProOutput 𝒢' 𝒳 T := by
-  sorry
+  -- on a binary rooted tree on all the species, both weights are the common score of its unrooted
+  -- tree
+  have hw : ∀ R, IsBinaryClusterTree (Astral.sides 𝒳) univ R →
+      dpTreeWeight (wPro 𝒢) R = dpTreeWeight (wPro 𝒢') R := fun R hR => by
+    rw [root_dpTreeWeight_eq_plScore 𝒢 h𝒢 hR, root_dpTreeWeight_eq_plScore 𝒢' h𝒢' hR,
+      h _ hR.isBinaryTree_unroot]
+  -- both recursions backtrack exactly to the binary trees of largest weight
+  have key : ∀ R, IsDPTraceback (wPro 𝒢) (Astral.sides 𝒳) univ R ↔
+      IsDPTraceback (wPro 𝒢') (Astral.sides 𝒳) univ R := by
+    intro R
+    rw [root_isDPTraceback_iff (root_wPro_comm 𝒢), root_isDPTraceback_iff (root_wPro_comm 𝒢')]
+    refine and_congr_right fun hR => forall₂_congr fun R' hR' => ?_
+    rw [hw R' hR', hw R hR]
+  constructor
+  · rintro ⟨R, hR, rfl⟩
+    exact ⟨R, (key R).1 hR, rfl⟩
+  · rintro ⟨R, hR, rfl⟩
+    exact ⟨R, (key R).2 hR, rfl⟩
 
 /-- **Partially correct rootings give the same species tree** (`claim1:outputs`, the supplement's
 sketch of Claim 1). Rerooting each gene tree on a branch whose upper end and the nodes above it are
@@ -53,6 +72,8 @@ theorem claim1_outputs {k : ℕ} (𝒢 : Fin k → GeneTree X) (h𝒢 : ∀ i, (
     (hpath : ∀ i, ∀ V ∈ (𝒢 i).internal, C i ⊂ V → (𝒢 i).spec V = true)
     (𝒳 : Finset (Finset (Finset X))) (T : Finset (Finset X)) :
     IsProOutput (fun i => (𝒢 i).reroot (C i)) 𝒳 T ↔ IsProOutput 𝒢 𝒳 T := by
-  sorry
+  have h1 := fun i => GeneTree.claim1_general (h𝒢 i) (hC i).1 (hC i).2 (hpath i)
+  exact outputs_eq_of_plScore_eq _ 𝒢 (fun i => (h1 i).1) h𝒢
+    (fun T' _ => sum_congr rfl fun i _ => (h1 i).2 T') 𝒳 T
 
 end AstralPro
