@@ -10,7 +10,8 @@ despite Paralogy*, Mol. Biol. Evol. 37(11) (2020), 3292–3307,
 
 The paper's main results, with `sorry` proofs, in Mathlib's vocabulary, in the namespace
 `AstralProChallenge`: Proposition 1 (equivalent SQs have one tree on species), Lemma 4 (the per-locus
-quartet score is the sum of the weights `w_pro` of the nodes of the species tree), Theorem 1
+quartet score is the sum of the weights `w_pro` of the nodes of the species tree), Lemma 2 (formula
+(3), the count of the SQ classes at a speciation node mapped from left to a tripartition), Theorem 1
 (ASTRAL's dynamic program with `w_pro` solves the MLQST problem), Claim 1 (rerooting along
 speciations keeps the score), Proposition 3 and Theorem 2 (statistical consistency under the GDL
 model of gene duplication and loss). Compared theorems tie the definitions to known values: the GDL
@@ -225,6 +226,52 @@ unrooted tree scores at most as much as each of its binary refinements. -/
 structure IsMLQSTOptimal {k : ℕ} (𝒢 : Fin k → GeneTree X) (T : Finset (Finset X)) : Prop where
   isBinaryTree : IsBinaryTree T
   le : ∀ T', IsBinaryTree T' → plScore 𝒢 T' ≤ plScore 𝒢 T
+
+/-- The tripartition (or any set of parts) `P` can anchor a quartet with species `s`: every part
+meets `s`. -/
+def CanAnchor (P : Finset (Finset X)) (s : Finset X) : Prop :=
+  ∀ B ∈ P, (B ∩ s).Nonempty
+
+instance (P : Finset (Finset X)) (s : Finset X) : Decidable (CanAnchor P s) := by
+  unfold CanAnchor; infer_instance
+
+/-- The node `U` comes before the node `V` in a postorder traversal of `G`, with the orientation of
+the input: `U` is below `V`, or `U` is in the left subtree and `V` in the right subtree of an internal
+node. -/
+def GeneTree.PostBefore (G : GeneTree X) (U V : Finset (Fin G.m)) : Prop :=
+  U ⊂ V ∨ ∃ W ∈ G.clusters, 2 ≤ #W ∧ U ⊆ G.left W ∧ V ⊆ G.right W
+
+instance (G : GeneTree X) (U V : Finset (Fin G.m)) : Decidable (G.PostBefore U V) := by
+  unfold GeneTree.PostBefore; infer_instance
+
+/-- Definition 7 (`Q →^w P`): `Q` is an SQ with anchor LCA `w`, `P` can anchor `Q`, and the two genes
+of `Q` below the anchor of `Q` that comes first in a postorder traversal have their species in one
+part of `P`. -/
+def GeneTree.MapsLeft (G : GeneTree X) (w : Finset (Fin G.m)) (P : Finset (Finset X))
+    (Q : Finset (Fin G.m)) : Prop :=
+  G.IsSQ Q ∧ G.anchorLCA Q = w ∧ CanAnchor P (G.species Q) ∧
+    ∃ u ∈ G.anchors Q, (∀ v ∈ G.anchors Q, v ≠ u → G.PostBefore u v) ∧
+      ∃ B ∈ P, G.species (Q ∩ u) ⊆ B
+
+instance (G : GeneTree X) (w : Finset (Fin G.m)) (P : Finset (Finset X)) (Q : Finset (Fin G.m)) :
+    Decidable (G.MapsLeft w P Q) := by
+  unfold GeneTree.MapsLeft; infer_instance
+
+/-- The species sets `α_G(Q)` of the quartets `Q` with `Q →^w P`. -/
+def GeneTree.mappedSpecies (G : GeneTree X) (w : Finset (Fin G.m)) (P : Finset (Finset X)) :
+    Finset (Finset X) :=
+  (univ.filter (G.MapsLeft w P)).image G.species
+
+/-- `(P₁|P₂|P₃)` is a tripartition of the species: three nonempty, pairwise disjoint parts that cover
+`X`. -/
+structure IsTripartition (P₁ P₂ P₃ : Finset X) : Prop where
+  nonempty₁ : P₁.Nonempty
+  nonempty₂ : P₂.Nonempty
+  nonempty₃ : P₃.Nonempty
+  disjoint₁₂ : Disjoint P₁ P₂
+  disjoint₁₃ : Disjoint P₁ P₃
+  disjoint₂₃ : Disjoint P₂ P₃
+  cover : P₁ ∪ P₂ ∪ P₃ = univ
 
 /-- Formula (3): `QI_pro(P, M)`, with `I_ij = |M_i ∩ P_j|`. -/
 def qiPro (P₁ P₂ P₃ M₁ M₂ M₃ : Finset X) : ℝ :=
@@ -536,6 +583,14 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 species: `Ω(G|Q₁) ≅ Ω(G|Q₂)`. -/
 theorem prop1 {G : GeneTree X} (hG : G.IsTagged) {Q₁ Q₂ : Finset (Fin G.m)} (h₁ : G.IsSQ Q₁)
     (h₂ : G.IsSQ Q₂) (h : G.Equivalent Q₁ Q₂) : G.speciesClusters Q₁ = G.speciesClusters Q₂ := by
+  sorry
+
+/-- **Lemma 2 (formula (3)).** For a speciation node `w` of a tagged tree, with left child `w₁` and
+right child `w₂`, and a tripartition `P` of the species, the number of species sets `α_G(Q)` of the
+quartets `Q` with `Q →^w P` is `QI_pro(P, M_w)`, with `M_w = (α_G(w₁)|α_G(w₂)|M₃)`. -/
+theorem lemma2 {G : GeneTree X} (hG : G.IsTagged) {w : Finset (Fin G.m)} (hw : w ∈ G.internal)
+    (hs : G.spec w = true) {P₁ P₂ P₃ : Finset X} (hP : IsTripartition P₁ P₂ P₃) :
+    (#(G.mappedSpecies w {P₁, P₂, P₃}) : ℝ) = G.qiProNode P₁ P₂ P₃ w := by
   sorry
 
 /-- **Lemma 4.** The per-locus quartet score of a binary species tree is the sum of the weights

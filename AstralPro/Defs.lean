@@ -236,6 +236,52 @@ structure IsMLQSTOptimal {k : ℕ} (𝒢 : Fin k → GeneTree X) (T : Finset (Fi
   isBinaryTree : IsBinaryTree T
   le : ∀ T', IsBinaryTree T' → plScore 𝒢 T' ≤ plScore 𝒢 T
 
+/-- The tripartition (or any set of parts) `P` can anchor a quartet with species `s`: every part
+meets `s`. -/
+def CanAnchor (P : Finset (Finset X)) (s : Finset X) : Prop :=
+  ∀ B ∈ P, (B ∩ s).Nonempty
+
+instance (P : Finset (Finset X)) (s : Finset X) : Decidable (CanAnchor P s) := by
+  unfold CanAnchor; infer_instance
+
+/-- The node `U` comes before the node `V` in a postorder traversal of `G`, with the orientation of
+the input: `U` is below `V`, or `U` is in the left subtree and `V` in the right subtree of an internal
+node. -/
+def GeneTree.PostBefore (G : GeneTree X) (U V : Finset (Fin G.m)) : Prop :=
+  U ⊂ V ∨ ∃ W ∈ G.clusters, 2 ≤ #W ∧ U ⊆ G.left W ∧ V ⊆ G.right W
+
+instance (G : GeneTree X) (U V : Finset (Fin G.m)) : Decidable (G.PostBefore U V) := by
+  unfold GeneTree.PostBefore; infer_instance
+
+/-- Definition 7 (`Q →^w P`): `Q` is an SQ with anchor LCA `w`, `P` can anchor `Q`, and the two genes
+of `Q` below the anchor of `Q` that comes first in a postorder traversal have their species in one
+part of `P`. -/
+def GeneTree.MapsLeft (G : GeneTree X) (w : Finset (Fin G.m)) (P : Finset (Finset X))
+    (Q : Finset (Fin G.m)) : Prop :=
+  G.IsSQ Q ∧ G.anchorLCA Q = w ∧ CanAnchor P (G.species Q) ∧
+    ∃ u ∈ G.anchors Q, (∀ v ∈ G.anchors Q, v ≠ u → G.PostBefore u v) ∧
+      ∃ B ∈ P, G.species (Q ∩ u) ⊆ B
+
+instance (G : GeneTree X) (w : Finset (Fin G.m)) (P : Finset (Finset X)) (Q : Finset (Fin G.m)) :
+    Decidable (G.MapsLeft w P Q) := by
+  unfold GeneTree.MapsLeft; infer_instance
+
+/-- The species sets `α_G(Q)` of the quartets `Q` with `Q →^w P`. -/
+def GeneTree.mappedSpecies (G : GeneTree X) (w : Finset (Fin G.m)) (P : Finset (Finset X)) :
+    Finset (Finset X) :=
+  (univ.filter (G.MapsLeft w P)).image G.species
+
+/-- `(P₁|P₂|P₃)` is a tripartition of the species: three nonempty, pairwise disjoint parts that cover
+`X`. -/
+structure IsTripartition (P₁ P₂ P₃ : Finset X) : Prop where
+  nonempty₁ : P₁.Nonempty
+  nonempty₂ : P₂.Nonempty
+  nonempty₃ : P₃.Nonempty
+  disjoint₁₂ : Disjoint P₁ P₂
+  disjoint₁₃ : Disjoint P₁ P₃
+  disjoint₂₃ : Disjoint P₂ P₃
+  cover : P₁ ∪ P₂ ∪ P₃ = univ
+
 /-- Formula (3): `QI_pro(P, M)`, with `I_ij = |M_i ∩ P_j|`. -/
 def qiPro (P₁ P₂ P₃ M₁ M₂ M₃ : Finset X) : ℝ :=
   let P : Fin 3 → Finset X := ![P₁, P₂, P₃]
