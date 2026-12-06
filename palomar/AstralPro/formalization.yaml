@@ -1,0 +1,212 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "ASTRAL-Pro: quartet-based species-tree inference despite paralogy"
+  description: >-
+    A formalization of C. Zhang, C. Scornavacca, E. K. Molloy and S. Mirarab, "ASTRAL-Pro:
+    Quartet-Based Species-Tree Inference despite Paralogy", Mol. Biol. Evol. 37(11) (2020)
+    3292-3307, with its Supplementary Material and its corrigendum (Mol. Biol. Evol. 38(10) (2021)
+    4655). ASTRAL-Pro estimates a species tree from multi-copy gene family trees, rooted and tagged
+    as speciations and duplications, by maximizing the per-locus quartet score: the number of
+    classes of equivalent speciation-driven quartets whose topology the species tree displays
+    (MLQST), with ASTRAL's dynamic program and the weight w_pro.
+
+
+    Proved: the anchors and topologies of quartets; Propositions 1 and 2; Lemmas 1 to 4, including
+    the counting formula (3) for w_pro; Theorem 1 (the dynamic program solves MLQST, exactly and on a
+    set X of bipartitions); Claim 1 (rerooting along speciations keeps the score, the classes and the
+    outputs); Claim 2 (with only speciations, ASTRAL-Pro and ASTRAL return the same trees); Claim 3
+    (running time, conditional on Kane and Tao's bound); the costs, tags and running times of
+    Algorithm 1 and the bounds of Algorithm 2; Proposition 3 and Theorem 2 (statistical consistency
+    under the GDL model of gene duplication and loss, also with Algorithm 2's search space and with
+    partially correct rootings); the NP-hardness of MLQST; consistency under the multispecies
+    coalescent without duplication; the examples of Figures 1 and 7; the dependence of the score on
+    rooting and tagging, and that Algorithm 1 can tag and root wrongly. The GDL model is built as a
+    probability distribution on histories of gene families, with the proof that the birth-death
+    process does not explode.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "cs.DS", "math.PR"]
+  msc2020: ["92D15", "68W40", "05C05", "60J80", "62F12"]
+
+sources:
+  - title: "ASTRAL-Pro: Quartet-Based Species-Tree Inference despite Paralogy"
+    authors:
+      - "Chao Zhang"
+      - "Celine Scornavacca"
+      - "Erin K. Molloy"
+      - "Siavash Mirarab"
+    id: "doi:10.1093/molbev/msaa139"
+    type: "article"
+    location: "Mol. Biol. Evol. 37(11) (2020) 3292-3307, https://doi.org/10.1093/molbev/msaa139; corrigendum Mol. Biol. Evol. 38(10) (2021) 4655, https://doi.org/10.1093/molbev/msab232"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "ASTRAL: genome-scale coalescent-based species tree estimation"
+    authors:
+      - "S. Mirarab"
+      - "R. Reaz"
+      - "Md. S. Bayzid"
+      - "T. Zimmermann"
+      - "M. S. Swenson"
+      - "T. Warnow"
+    type: "article"
+    location: "Bioinformatics 30(17) (2014) i541-i548, https://doi.org/10.1093/bioinformatics/btu462"
+    relationship: "background"
+    note: "Supplement Lemma 1 (a quartet tree maps to exactly two nodes), Theorem 2 (consistency under the multispecies coalescent) and the NP-hardness of MQSST (by the reduction of Lafond and Scornavacca 2019), stated in AstralPro/External/Mirarab2014 and proved from the formalization of that paper, lean4-astral."
+  - title: "Bayesian gene/species tree reconciliation and orthology analysis using MCMC"
+    authors:
+      - "Lars Arvestad"
+      - "Ann-Charlotte Berglund"
+      - "Jens Lagergren"
+      - "Bengt Sennblad"
+    type: "article"
+    location: "Bioinformatics 19 Suppl. 1 (2003) i7-i15, https://doi.org/10.1093/bioinformatics/btg1000"
+    relationship: "background"
+    note: "The description of the gene evolution model (GDL) that the formalization defines; the paper cites the model as Arvestad, Lagergren and Sennblad, J. ACM 56(2) (2009), which could not be read for the audit."
+  - title: "A bound on partitioning clusters"
+    authors:
+      - "Daniel Kane"
+      - "Terence Tao"
+    type: "article"
+    location: "Electron. J. Combin. 24(2) (2017) P2.31"
+    relationship: "background"
+    note: "Theorem 1, which ASTRAL-III's running-time argument and Claim 3 use; a named hypothesis (External.ZhangEtAl2018.PartitionBound) of Claim 3 only, proved in the formalization of ASTRAL-III in this collection."
+
+related_formalizations:
+  - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
+    relationship: "dependency"
+    note: "Hierarchies, unrooted trees, quartet trees, and ASTRAL's recursion for quartet weights, which the formalization generalizes to any symmetric weight of tripartitions."
+  - id: "https://github.com/formal-phylogenetics/lean4-astral"
+    relationship: "dependency"
+    note: "The formalization of ASTRAL (Mirarab et al. 2014), which proves the results of ASTRAL that ASTRAL-Pro's proofs use, including the NP-hardness of MQSST."
+
+status:
+  scope: >-
+    Every mathematical claim of the paper and of its supplement is formalized and proved by the
+    paper's arguments, except the NP-hardness, whose reduction starts from the instances of MQSST
+    with binary gene trees. Claim 3 is conditional on Kane and Tao's bound, a named hypothesis
+    until the formalization of ASTRAL-III is published. MLQST is read over binary species trees,
+    Claim 2 as "both methods return the same trees", Proposition 2's shared ancestral locus as the
+    descent of loci; running times are counts of operations; the GDL model is defined as Arvestad et
+    al. (2003) describe it, conditioned on a surviving gene. The experiments are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.335 (VS Code extension, Claude Agent SDK)"
+      tool_setup: "The formalize-math-paper skill (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and sub-agents that proved files in parallel against private snapshots of the build, reviewed the statements and the proofs, and searched the literature."
+      cost:
+        wall_time: "TO BE FILLED"
+        spend_usd: "not tracked"
+        hardware: "local machine for Lean; models via API"
+      prompting_notes: "One prompt invoking the skill to formalize the paper while other sessions formalized other papers of the ASTRAL family, with the maintainer's instruction to decide without asking and to aim to formalize everything; the sessions coordinated the cited results through a shared registry."
+  spend_usd: "not tracked"
+  notes: "The formalization, the audit of the paper and the packaging were made by AI agents following the formalize-math-paper skill, under the direction of The-Anh Vu-Le. An agent other than their writer reviewed the statements against the paper before the proofs, and compared the formal proofs with the paper's arguments afterwards. Details: docs/AstralPro/CREDITS.md."
+
+fidelity:
+  divergences: >-
+    Statements (docs/AstralPro/REPORT.md, Section 6): MLQST is read over binary species trees (the
+    returned trees are also optimal over all trees); Definition 2's "either ... either" as "for every
+    choice"; Proposition 2's shared ancestral locus as the descent of the loci of the genes from the
+    locus of the anchor LCA; Claim 2 as "both methods, on the same X, return the same trees", for gene
+    trees in which every species has a gene, as the formalization of ASTRAL needs; Claim 3 conditional
+    on Kane and Tao's bound. Proofs (Section 7): every proof follows the paper's argument, except the
+    NP-hardness, whose reduction starts from Lafond and Scornavacca's instances of MQSST, which have
+    binary gene trees, with the number of species read in unary. Gaps repaired along the paper's
+    lines (Section 3): Theorem 2's argument gives an optimum, not the only one (E5); unstated steps of
+    the proofs of Proposition 1 and Lemmas 2 and 3 (E6, E7, E8). Readings: gene trees are binary
+    hierarchies on their genes with the input's orientation and Boolean tags; species trees are
+    unrooted binary trees by the sides of their splits; the outputs of the dynamic program are all the
+    trees that backtracking can return; the GDL model is defined by first-event probabilities on
+    histories, as Arvestad et al. (2003) describe it, conditioned on survival; consistency means that
+    the probability that the species tree is the only optimum, or the output, tends to one. Hypotheses
+    that the proofs do not need are dropped in the library (Section 5): that u is a node in Claim 1.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-06, before the proofs: every statement against the paper, with brute-force checks on random trees"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-06: the formal proofs against the paper's arguments"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-06: the literature, for the report"
+  notes: "No human has reviewed the formalization. AI agents reviewed every statement against the paper before the proofs were written, and compared the formal proofs with the paper's arguments; the Challenge is compared to the Solution by Comparator."
+
+alignment:
+  namespace: "AstralProChallenge"
+  statements:
+    - source: "Proposition 1"
+      lean: "AstralProChallenge.prop1"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "Equivalent SQs of a tagged gene tree have the same rooted tree on species."
+    - source: "Lemma 2 (formula (3))"
+      lean: "AstralProChallenge.lemma2"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "At a speciation node w and a tripartition P, the number of species sets of the quartets mapped from left to P at w is QI_pro(P, M_w)."
+    - source: "Lemma 4"
+      lean: "AstralProChallenge.lemma4"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "The per-locus quartet score of a binary species tree is the sum of w_pro over its nodes."
+    - source: "Theorem 1"
+      lean: "AstralProChallenge.theorem1"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "With all bipartitions, ASTRAL-Pro returns a tree, and every tree it can return, whatever the rule for breaking ties, is an optimal solution of MLQST over binary trees."
+    - source: "Theorem 1 (over all trees)"
+      lean: "AstralProChallenge.theorem1_all_trees"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "Such a tree scores at least as much as every unrooted tree on the species."
+    - source: "Claim 1"
+      lean: "AstralProChallenge.claim1"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "Rerooting on a branch of a path of speciations from the root gives a tagged tree with the same per-locus score."
+    - source: "Proposition 3"
+      lean: "AstralProChallenge.prop3"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "Under the GDL model, the observed gene tree of a family of positive probability is a tagged tree, and every SQ has the topology of the species tree."
+    - source: "Theorem 2"
+      lean: "AstralProChallenge.theorem2"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "Under the GDL model, the probability that the unrooted species tree is the only optimal solution of MLQST on k independent gene families tends to 1."
+    - source: "Theorem 2 (ASTRAL-Pro's output)"
+      lean: "AstralProChallenge.theorem2_returns"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "The probability that ASTRAL-Pro with all bipartitions returns the unrooted species tree tends to 1."
+    - source: "The GDL model"
+      lean: "AstralProChallenge.hasSum_condLaw"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "The law of a gene family's history, conditioned on survival, is a probability distribution; ties the Challenge's definition of the model to its meaning."
+    - source: "The GDL model (no event)"
+      lean: "AstralProChallenge.law_quiet"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "The probability of the history with no duplication and no loss is exp(-(lambda + mu) L), L the total length of the species tree."
+    - source: "Theorem 2 (the model)"
+      lean: "AstralProChallenge.exists_isGDLSample"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "Independent gene families under the GDL model exist, so Theorem 2 is not vacuous."
+    - source: "Figure 1"
+      lean: "AstralProChallenge.figure1"
+      module: "AstralPro.Challenge"
+      status: "proved"
+      note: "The gene tree of Figure 1 is tagged, has ten classes of SQs, and has per-locus quartet score 8 against the species tree of the figure; ties the definitions of the score to the paper's example."
+
+acknowledgements: "Built on Lean 4, Mathlib, lean4-phylogenetics and lean4-astral. The formalization follows the paper by C. Zhang, C. Scornavacca, E. K. Molloy and S. Mirarab."

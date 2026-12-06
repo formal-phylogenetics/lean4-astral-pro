@@ -1,0 +1,414 @@
+# Audit of the paper and the formalization
+
+Paper: C. Zhang, C. Scornavacca, E. K. Molloy, S. Mirarab, *ASTRAL-Pro: Quartet-Based Species-Tree
+Inference despite Paralogy*, Mol. Biol. Evol. 37(11) (2020) 3292-3307,
+[doi:10.1093/molbev/msaa139](https://doi.org/10.1093/molbev/msaa139), with its Supplementary
+Material, as corrected by the corrigendum of Mol. Biol. Evol. 38(10) (2021) 4655,
+[doi:10.1093/molbev/msab232](https://doi.org/10.1093/molbev/msab232) (E2). The paper has no public
+TeX source: the audit was made against the published text (the corrected article and its PubMed
+Central version, whose MathML gives the formulas) and the corrected supplement. Definition,
+proposition, lemma, theorem and claim numbers are the paper's; equations `(S1)` to `(S9)` and
+Algorithm 2 are the supplement's.
+
+Status of the formalization:
+
+- Every mathematical claim of the paper and of its supplement is stated and proved: Definitions 1 to
+  8, the notation's facts on anchors and topologies, Propositions 1 to 3, Lemmas 1 to 4, Theorem 1
+  (the dynamic program solves MLQST, exactly and on a set `X` of bipartitions), Theorem 2
+  (statistical consistency under the GDL model of gene duplication and loss, also with the search
+  space of Algorithm 2 and with partially correct rootings), Claims 1 to 3, the claims about
+  Algorithms 1 and 2, the NP-hardness of MLQST, consistency under the multispecies coalescent in the
+  absence of duplication, the dependence of the score on rooting and tagging, the Discussion's
+  remark that Algorithm 1 can tag and root wrongly, and the examples of Figures 1 and 7.
+- The GDL model, which no Lean library had, is built here as a probability distribution
+  ([`AstralPro.GDLModel.hasSum_condLaw`](../../AstralPro/GDL/Law.lean#L657)): the birth-death process of Arvestad et al., defined
+  through its first events, with the proof that it does not explode.
+- One cited result is a hypothesis: Kane and Tao's bound on partitioning clusters, which ASTRAL-III's
+  running-time argument uses and Claim 3 cites (Section 2). It is a named hypothesis,
+  [`External.ZhangEtAl2018.PartitionBound`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L41), of the two statements of Claim 3, and of no other
+  result. The ASTRAL-III paper is formalized in its own repository of the collection, which proves
+  the bound. The other cited results are proved here or in lean4-astral (Section 2).
+- `lake build` succeeds with no `sorry` outside the Challenge's statements, no `axiom` and no
+  `native_decide`; [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that every declaration of the library, and of
+  the libraries it requires, depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext), [`Classical.choice`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Classical.choice) and [`Quot.sound`](https://leanprover-community.github.io/mathlib4_docs/Init/Prelude.html#Quot.sound).
+- The main results are restated in Mathlib's vocabulary in
+  [`palomar/AstralPro/Challenge.lean`](../../palomar/AstralPro/Challenge.lean) and proved in
+  [`palomar/AstralPro/Solution.lean`](../../palomar/AstralPro/Solution.lean); Comparator accepts the Solution under the Lean and NanoDa
+  kernels.
+- No statement of the paper had to change. Some are read precisely where the paper is informal
+  (Section 6): MLQST over binary trees, Claim 2 as "both methods return the same trees",
+  Proposition 2's "share an ancestral locus at the time of the speciation", and Definition 2's "the
+  LCA of either `a` or `b` with either `c` or `d`".
+- Every formal proof follows the paper's argument, except the NP-hardness, which starts from the
+  instances of MQSST with binary gene trees, as the binary input of MLQST requires (Section 7). Two
+  gaps of the paper are repaired along its own lines: Theorem 2's argument gives an optimum, not the
+  only one (E5), and steps of the proofs of Propositions 1 and Lemmas 2 and 3 are left unstated (E6,
+  E7, E8). The route check records the uses of results that the paper leaves implicit (Section 8).
+
+## 1. Summary
+
+| Kind | Findings |
+| --- | --- |
+| Errors | E1: Figure 1's caption names the least common ancestors of the triples of its SQ as `u` or `v`; they are `u` and the root. |
+| Corrections made after publication | E2: the corrigendum corrects Definition 1 (the advance article also required the species outside a speciation node to be disjoint from those below it) and the supplement's proof of Proposition 1; the formalization follows the corrected texts. |
+| Gaps | E5: Theorem 2's argument shows that the species tree attains the maximum score, not that it is the only tree that does. E6: Proposition 1's proof does not show that the genes of the second quartet lie below the anchor LCA. E7: Lemma 2's count leaves implicit the disjointness of `M₁, M₂, M₃` and the correspondence between quartets and configurations of species. E8: Lemma 3's proof assumes without argument that one anchor comes first in postorder. |
+| Missing hypotheses | None: every statement of the paper is true as printed, under the readings of Section 6. |
+| Redundant hypotheses | Claim 1 does not need `u` to be a node; Proposition 2's conclusion on loci holds for every node; Lemma 2 needs only disjoint parts (Section 5). |
+| Use of cited results | Every cited result is used correctly; the NP-hardness of MQSST applies because Lafond and Scornavacca's instances have binary gene trees (Section 2). |
+| Typos | E3: "`α_G(u_l) = α_G(u_l)`" for `α_G(u_l) = α_G(u_r)` in the description of Algorithm 1. E4: the supplement's running head gives the DOI `10.1093/molbev/mst012`. |
+
+## 2. Results from prior work and how the paper uses them
+
+### Proved in `External/`
+
+| Result | Where the paper uses it | Source | Theorem in `External/` | Argument |
+| --- | --- | --- | --- | --- |
+| A quartet tree displayed by a binary unrooted tree maps to exactly two of its nodes | Proof of Lemma 3: "there exist exactly two tripartitions `P¹` and `P²` in `P(S)` that imply a quartet topology that matches `Ω(G\|Q)`" | Mirarab et al. 2014, Supplement, Lemma 1 | [`External.Mirarab2014.lemma1`](../../AstralPro/External/Mirarab2014/Lemma1.lean#L40) | lean4-astral's [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Tripartitions.lean#L167), which follows the source's argument |
+| ASTRAL run exactly is statistically consistent under the multispecies coalescent | "Statistical Consistency": "ASTRAL-Pro is also statistically consistent in absence of duplication" | Mirarab et al. 2014, Theorem 2 | [`External.Mirarab2014.theorem2_exact`](../../AstralPro/External/Mirarab2014/Theorem2.lean#L43) | lean4-astral's [`Astral.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L332) |
+| MQSST is NP-hard, on instances whose gene trees are binary | "Thus, like the MQSST, the MLQST is NP-hard (Lafond and Scornavacca 2019)" | M. Lafond, C. Scornavacca, Theor. Comput. Sci. 769 (2019) 1-17, Theorem 1, as lean4-astral formalizes it | [`External.Mirarab2014.mqsst_npHard_binary`](../../AstralPro/External/Mirarab2014/NPHard.lean#L74) | lean4-astral's reduction from Cyclic Ordering (Lafond and Scornavacca's construction, its correctness, its computation in polynomial time, here with the number of species in unary) and Galil and Megiddo's NP-completeness of Cyclic Ordering, in lean4-complexity |
+| `3/p < 1.73` for `p = log₃(27/4)` | Claim 3's exponent | Kane, Tao 2017 (through ASTRAL-III) | [`External.ZhangEtAl2018.three_div_p_lt`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L47) | `2¹⁹ < 3¹²` and `log(27/4) = 3 log 3 - 2 log 2` |
+
+### Assumed
+
+| Result | Where the paper uses it | Source | Hypothesis in the formalization | Why it is still assumed |
+| --- | --- | --- | --- | --- |
+| The number of triples `(A₁, A₂, A)` of a finite family `𝒜` of sets with `A = A₁ ⊎ A₂` is at most `\|𝒜\|^{3/p}` | Claim 3: "by an argument that is identical to that provided for ASTRAL-III ... and follows from results of Kane and Tao (2017)" | D. Kane, T. Tao, Electron. J. Combin. 24(2) (2017) P2.31, Theorem 1, as C. Zhang, M. Rabiee, E. Sayyari, S. Mirarab, BMC Bioinformatics 19 (2018) 153 (ASTRAL-III) use it | [`External.ZhangEtAl2018.PartitionBound`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L41), a hypothesis of [`AstralPro.claim3`](../../AstralPro/Algorithm/RunningTime.lean#L128) and [`AstralPro.claim3_buildX`](../../AstralPro/Algorithm/RunningTime.lean#L172) only | The ASTRAL-III paper is formalized in its own repository of the collection, which proves Kane and Tao's Theorem 1 and is not yet published; once it is, this repository requires it and proves the hypothesis from its theorem. The hypothesis is stated as Kane and Tao state their theorem. |
+
+### The model of gene duplication and loss
+
+Proposition 3 and Theorem 2 are about the GDL model, which the paper cites as Arvestad et al. (2009)
+(J. ACM 56(2)). That article could not be read for this audit. The model is defined as Arvestad,
+Berglund, Lagergren and Sennblad describe it in *Bayesian gene/species tree reconciliation and
+orthology analysis using MCMC*, Bioinformatics 19 Suppl. 1 (2003) i7-i15 ("The probabilistic gene
+evolution model"): along each edge of the species tree every gene lineage duplicates at rate `λ` and
+is lost at rate `μ`; at a node each lineage splits into one copy for each child edge; at the leaves
+the genes are sampled; the gene tree is pruned of lineages with no sampled descendant and of its
+nodes of degree two. The process may start on an edge above the root (their "general version";
+length `0` gives the version they describe). The observed gene family is conditioned on having a
+gene. The formalization defines the law of a history by its first event and proves that it sums to
+`1` ([`AstralPro.GDLModel.hasSum_law`](../../AstralPro/GDL/Law.lean#L623)): the process does not explode, since the mass of the histories
+with at most `n` nested duplications on an edge of length `t` misses `1` by at most `(2λt)ⁿ/n!`.
+
+### Standard facts used without citation
+
+| Fact | Where | In the formalization |
+| --- | --- | --- |
+| ASTRAL's recursion, for any weight of tripartitions symmetric in two parts, computes the largest weight of a binary tree with clusters in `X*`, and backtracking returns exactly the trees attaining it | Theorem 1: "the argument is identical to that of ASTRAL" | [`AstralPro.dpValue_spec`](../../AstralPro/Algorithm/DP.lean#L297), [`AstralPro.isDPTraceback_of_eq`](../../AstralPro/Algorithm/DP.lean#L323): the root library's argument for quartet weights (Mirarab et al. 2014), for any weight |
+| A binary unrooted tree is determined by its quartet trees | Theorem 2 (the repair of E5) | `Phylogenetics` (lean4-phylogenetics), through lean4-astral's [`Astral.score_lt_of_margin`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean#L179) |
+| Independent events: the probability that none of `k` independent families has no event is `(1 - p)ᵏ` | Theorem 2 | [`AstralPro.theorem2`](../../AstralPro/GDL/Theorem2.lean#L323), from the product formula of [`IsGDLSample`](../../palomar/AstralPro/Challenge.lean#L526) |
+| Independent copies of a random history exist | Theorem 2's model | `MeasureTheory.Measure.infinitePi` (Mathlib), in [`AstralPro.exists_isGDLSample`](../../AstralPro/GDL/Law.lean#L679) |
+| A rooted binary tree with `m` leaves has `m - 1` internal nodes, and a binary unrooted tree `2m - 3` edges | Claim 3, Algorithms 1 and 2 | [`Phylogenetics.counts_card_eq`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Hierarchy/Counts.lean#L132), [`Phylogenetics.counts_card_unroot`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Hierarchy/Counts.lean#L216) (lean4-phylogenetics) |
+
+### Does the paper use each cited result correctly?
+
+| Cited result | Where | Verdict |
+| --- | --- | --- |
+| Mirarab et al. 2014, Lemma 1 of the supplement | Proof of Lemma 3 | Correct. |
+| Mirarab et al. 2014, Theorem 2 | Consistency in the absence of duplication | Correct, for a binary species tree, as ASTRAL's theorem needs (the formalization of ASTRAL records that its Theorem 2 needs a binary species tree). |
+| Lafond, Scornavacca 2019, Theorem 1 | NP-hardness of MLQST | Correct. Their instances have binary gene trees on one common set of species, so with every node tagged a speciation they are instances of MLQST with the same objective (Claim 2's sketch); MQSST in general allows non-binary gene trees, which MLQST does not. |
+| Kane, Tao 2017, through ASTRAL-III | Claim 3 | Applied as ASTRAL-III does: the work of the recursion is bounded by the number of partition triples of `X* ∪ {S}`, and the bound gives `O(D\|X\|^{1.73})`. |
+| Arvestad et al. 2009, the GDL model | Proposition 3, Theorem 2 | Used through its support (every gene tree it generates is reconciled with the species tree) and, for the repair of E5, through the positive probability of a family with no event. |
+| Sayyari, Mirarab 2016 | Definition 8 | A definition, used as published; the paper claims no property of it. |
+
+Citations that only give context: the methods compared in the experiments (DupTree, iGTP, MulRF,
+ASTRAL-multi, STAG), the simulators and data sets, the work on orthology and reconciliation in the
+Discussion, and the consistency results of Legried et al. (2020), Markin and Eulenstein (2020) and
+Du et al. (2019), which the paper describes but does not use.
+
+## 3. Errors and gaps in the paper
+
+### E1. Figure 1's caption: "Because the LCAs of any three leaves (`u` or `v`) are speciation nodes, this quartet is a SQ"
+
+The quartet is `scas1, sbay1 | smik1, scer1`. Its triples have the least common ancestors `u` (for
+`sbay1, smik1, scer1`) and the root of the gene tree (for the three triples with `scas1`); `v` is
+the least common ancestor of `smik1` and `scer1` only. Both `u` and the root are speciations, so the
+quartet is an SQ, as the caption says. Proved: [`AstralPro.Figure1.lca_triples`](../../AstralPro/Examples/Figures.lean#L68); the caption's
+other claims (the non-SQ, the class `scas*, sbay1 | smik1, scer1`, ten classes of which eight match,
+score `8`) are proved by [`AstralPro.Figure1.sq_example`](../../AstralPro/Examples/Figures.lean#L59), [`AstralPro.Figure1.nonSQ_example`](../../AstralPro/Examples/Figures.lean#L76),
+[`AstralPro.Figure1.equivalent_example`](../../AstralPro/Examples/Figures.lean#L85) and [`AstralPro.Figure1.score_example`](../../AstralPro/Examples/Figures.lean#L91).
+
+### E2. Definition 1 and the proof of Proposition 1, corrected after publication
+
+The corrigendum (Mol. Biol. Evol. 38(10) (2021) 4655): "In the originally published version of this
+manuscript, there was an error in Definition 1 which affected the Proof of Proposition 1 in the
+supplementary material." The advance article's Definition 1 allowed a speciation at `u` only if
+`α_G(u₁)`, `α_G(u₂)` and `α_G(ℒ_G \ (ℒ_G(u₁) ∪ ℒ_G(u₂)))` are mutually exclusive; the correction
+keeps only `α_G(u₁)` and `α_G(u₂)`, the condition that Algorithm 1 tags by. The corrected
+Definition 1 is [`AstralPro.GeneTree.IsTagged`](../../AstralPro/Score/Defs.lean#L60), and Proposition 1 is proved from it. Found by the
+literature search (Section 10).
+
+### E3. Typo in "Tagging and Rooting Gene Trees"
+
+"1) When `u` is duplication and `α_G(u_l) = α_G(u_l)`, we do not need to invoke any loss": read
+`α_G(u_l) = α_G(u_r)`, as Algorithm 1 computes. [`AstralPro.tagCost_eq`](../../AstralPro/Algorithm/TagAndRoot.lean#L221) states the three scenarios.
+
+### E4. Typo in the supplement's running head
+
+The supplement's pages carry the DOI `10.1093/molbev/mst012`, which is not the article's.
+
+### E5. Theorem 2: the argument gives an optimum, not the only one
+
+The paper: "Since all quartets in every equivalence class of SQs match the species tree, the
+per-locus quartet score will be maximized by the species tree. The following theorem follows." This
+shows that the species tree attains the largest score on every sample (Proposition 3,
+[`AstralPro.GDLModel.plScore_le`](../../AstralPro/GDL/Prop3.lean#L1280)). Statistical consistency needs more: that with probability tending
+to `1` every other binary tree scores strictly less, otherwise the solution of MLQST need not be the
+species tree. The statement holds, and the formalization repairs the step along the paper's lines
+([`AstralPro.theorem2`](../../AstralPro/GDL/Theorem2.lean#L323)): with probability tending to `1` some gene family has no duplication and no
+loss (its probability is positive, [`AstralPro.GDLModel.law_quiet`](../../AstralPro/GDL/Law.lean#L668)); its gene tree is the species
+tree itself, with one gene per species and only speciations, on which every other binary tree misses
+a quartet of the species tree and so scores less (the reduction to MQSST, Claim 2's sketch). DISCO
+(Willson et al., Syst. Biol. 2022, Theorem 1) states the condition that this step needs ("the true
+species tree has strictly positive probability of appearing as a gene tree") and notes that
+ASTRAL-Pro's guarantee needs the same.
+
+### E6. Proposition 1's proof: where the genes of the second quartet lie
+
+The proof places the genes `ã, b̃, c̃, d̃` of the equivalent quartet `Q₂` by their species. In the
+unbalanced case it uses that `ã, b̃, c̃` are below the anchor LCA `w`; in the balanced case it
+concludes "`ã, b̃ ∈ L_G(w₁)`, `c̃, d̃ ∈ L_G(w₂)`" without showing that all four genes are below `w`.
+Both hold. The anchor LCA of a quartet holds all its genes but at most one; in the unbalanced case
+`d̃` is outside `u₁ ⊇ w` by the paper's species argument, so the other three are below `w`. In the
+balanced case, if a gene `d''` of `Q₂` were outside `w`, `Q₂` would be unbalanced at `w`, and the
+unbalanced case applied to `Q₂` would put no gene of the species of `d''` below `w`, while `Q₁` has
+one there. Proved in [`AstralPro.GeneTree.quartets_equivalent`](../../AstralPro/Score/Quartets.lean#L868), from which [`AstralPro.GeneTree.prop1`](../../AstralPro/Score/Quartets.lean#L1021)
+and [`AstralPro.GeneTree.lemma1`](../../AstralPro/Score/Quartets.lean#L1097) follow.
+
+### E7. Lemma 2's count
+
+The proof counts the quartets of each configuration of species by products of binomial
+coefficients ((S1), (S2)), and "with simple manipulations" rewrites the sum as formula (3). The
+count of the distinct species sets `α_G(Q)` needs three facts that the proof does not state: the sets
+`M₁ = α_G(w₁)`, `M₂ = α_G(w₂)` and `M₃` are pairwise disjoint (`w` is a speciation; a gene outside `w`
+whose least common ancestor with `w` is a speciation has a species outside `α_G(w)`); every
+configuration of species is `α_G(Q)` for some quartet `Q` mapped from left to `P` at `w`; and
+distinct configurations give distinct species sets. All three hold, and the formula is right
+([`AstralPro.GeneTree.lemma2`](../../AstralPro/Score/Lemma2.lean#L1199)).
+
+### E8. Lemma 3's proof: the first anchor in postorder
+
+The proof assumes "w.l.o.g." that the anchor holding `a` and `b` is the first in a postorder
+traversal. That exactly one of the two anchors comes first, and that the genes of `Q` below it form a
+cherry of `Ω(G|Q)`, need an argument (the postorder relation is asymmetric on nonempty sets, and the
+lower anchor of an unbalanced quartet, or the left one of a balanced quartet, comes first). Proved in
+the proof of [`AstralPro.GeneTree.lemma3`](../../AstralPro/Score/Lemmas.lean#L489).
+
+## 4. Missing hypotheses
+
+None. Every statement of the paper is true as printed, under the readings of Section 6.
+
+## 5. Redundant hypotheses
+
+| Result | Hypothesis that is not needed | Lean |
+| --- | --- | --- |
+| Claim 1 | that `u` is a node: the rerooting keeps the score whenever the nodes above the new root's branch are speciations | [`AstralPro.GeneTree.claim1`](../../AstralPro/Rooting/Claim1.lean#L1028) drops it; the Challenge keeps it |
+| Proposition 2 | that the quartet is an SQ, for the conclusion on loci: the loci of the genes below any node `w` descend from the locus of `w` | [`AstralPro.GeneTree.quartets_locusAncestor`](../../AstralPro/Score/Loci.lean#L47); the SQ hypothesis gives the count of three or four genes |
+| Lemma 2 | that the parts of `P` cover the species and are nonempty: the count needs only that they are disjoint | kept in [`AstralPro.IsTripartition`](../../AstralPro/Score/Lemma2.lean#L24), as the paper states it |
+| Claim 2 | that `X` consists of bipartitions | [`AstralPro.claim2`](../../AstralPro/Algorithm/Claim2.lean#L414) holds for any family `X` |
+
+## 6. How the formalization reads the paper
+
+- **Trees.** A gene tree is a rooted binary tree on its genes `Fin m`, given by its clusters, with
+  the species of each gene, the input's orientation (the left child of each node) and its tags
+  ([`AstralPro.GeneTree`](../../AstralPro/Score/Defs.lean#L45), [`AstralPro.GeneTree.IsTagged`](../../AstralPro/Score/Defs.lean#L60)). A species tree is an unrooted binary
+  tree on the species, given by the sides of its splits, as in the formalization of ASTRAL; its nodes
+  `P(S)` are its tripartitions ([`Astral.vertices`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Tripartitions.lean#L41)).
+- **Anchors and topologies.** The anchors of a quartet `Q` are the nodes both of whose children meet
+  `Q` and that do not hold `Q`: the nodes of degree three of the subtree spanned by `Q`
+  ([`AstralPro.GeneTree.card_anchors`](../../AstralPro/Score/Quartets.lean#L603), [`AstralPro.GeneTree.topologies`](../../AstralPro/Score/Quartets.lean#L624)).
+- **Definition 2's second form.** "the LCA of either `a` or `b` with either `c` or `d` is tagged as
+  speciation" is read "for every choice": with "for some choice" the equivalence fails (on
+  `(((a, b), c), d)` with `lca(a, c)` a speciation and the root a duplication)
+  ([`AstralPro.GeneTree.isSQ_iff`](../../AstralPro/Score/Quartets.lean#L757)).
+- **`Ω(G|Q) ≅ S|α_G(Q)`** is the equality of the sides of the two unrooted trees on the four species
+  ([`AstralPro.GeneTree.Matches`](../../AstralPro/Score/Defs.lean#L139)); Proposition 1's isomorphism is the equality of the rooted trees on
+  species, which is stronger than unrooted isomorphism and is what the proof shows.
+- **The score and MLQST.** `q(S, G)` counts the pairs `(α_G(Q), ψ_G(Q))` of the matching SQs
+  ([`AstralPro.GeneTree.plScore`](../../AstralPro/Score/Defs.lean#L148)). MLQST is read over binary species trees, as the dynamic program
+  returns them ([`AstralPro.IsMLQSTOptimal`](../../AstralPro/Score/Defs.lean#L162)); over all unrooted trees the returned trees are also
+  optimal ([`AstralPro.theorem1_all_trees`](../../AstralPro/Algorithm/Theorem1.lean#L234)), since a binary refinement scores at least as much.
+- **Definition 7.** The anchor "that appears first in a postorder traversal" is defined with the
+  input's orientation ([`AstralPro.GeneTree.PostBefore`](../../AstralPro/Score/Defs.lean#L189)); `M_w` takes `w₁` and `w₂` as the left and
+  right children.
+- **Lemma 2** counts the species sets `α_G(Q)`, which is what `|{α_G(Q) : Q ⊆ ℒ_G, Q →^w P}|` says.
+- **`w_pro` of a node of the species tree** is the average over the six orderings of its parts
+  ([`AstralPro.wProNode`](../../AstralPro/Score/Defs.lean#L245)); `w_pro` does not depend on the ordering ([`AstralPro.wPro_perm`](../../AstralPro/Score/Lemmas.lean#L803)).
+- **The dynamic program.** ASTRAL's recursion (2) with any weight of tripartitions
+  ([`AstralPro.dpValue`](../../AstralPro/Algorithm/DP.lean#L30)); ASTRAL-Pro's output is any tree that backtracking can produce, whatever the
+  rule for breaking ties ([`AstralPro.IsProOutput`](../../AstralPro/Algorithm/Theorem1.lean#L31)), as in the formalization of ASTRAL.
+- **Claim 2.** "The tree returned by ASTRAL-Pro is the same as the one returned by ASTRAL" is read
+  as: the two methods, on the same `X`, can return exactly the same trees ([`AstralPro.claim2`](../../AstralPro/Algorithm/Claim2.lean#L414)), since
+  each chooses among the optimal trees by a rule that the paper leaves open. The comparison with
+  ASTRAL as lean4-astral formalizes it needs every species to have a gene; with missing species the
+  two objectives agree ([`AstralPro.plScore_eq_quartets`](../../AstralPro/Algorithm/Claim2.lean#L127)).
+- **Proposition 2.** The loci are given by a locus history consistent with the tags
+  ([`AstralPro.GeneTree.IsLocusHistory`](../../AstralPro/Score/Loci.lean#L31)); "the leaves below `w` share an ancestral locus at the time
+  of the speciation event corresponding to `w`" is read "their loci descend from the locus of `w`".
+- **Running times** are counts of the operations that the arguments charge, with no machine model, as
+  in the formalization of ASTRAL: per rooting of Algorithm 1, the sizes of the species sets compared
+  at each node ([`AstralPro.tag_operations_le`](../../AstralPro/Algorithm/TagAndRoot.lean#L281), at most `m²`; over the rootings at most `2m³`); for
+  Claim 3, one evaluation of `QI_pro` per allowed tripartition and unique speciation tripartition
+  ([`AstralPro.proOperations`](../../AstralPro/Algorithm/RunningTime.lean#L78)).
+- **Algorithm 2.** Its set part `F` and its multiset part are defined; its random choices are
+  arbitrary, ASTRAL-III's methods for `X` any set of bipartitions, and the tree completion any map
+  that leaves a tree on all species unchanged ([`AstralPro.buildX`](../../AstralPro/Algorithm/SearchSpace.lean#L87)); the statements hold for all of
+  them.
+- **The GDL model** (Section 2): a rooted binary species tree with positive edge lengths and an
+  orientation, an optional edge above the root, rates `λ, μ ≥ 0`; the observed gene tree of a history
+  is correctly rooted and tagged ([`AstralProChallenge.GDLModel.observed`](../../palomar/AstralPro/Challenge.lean#L504)); gene families are conditioned on
+  having a gene. Statistical consistency: the probability that the unrooted species tree is the only
+  optimal solution, or that ASTRAL-Pro returns it, tends to `1` with the number of families.
+- **The NP-hardness** is that of the decision version of MLQST, on instances given as data and
+  encoded in binary ([`AstralPro.mlqst`](../../AstralPro/Hardness.lean#L64)), with polynomial time on multi-tape Turing machines and the
+  NP-hardness of the CSLib frontier library, as for MQSST in the formalization of ASTRAL.
+- **Definition 8** (local posterior probability) is defined, with the beta functions as integrals; the
+  paper states no property of it.
+
+## 7. Departures from the paper's proofs
+
+| Result | The paper's argument | The formalization's | Why it is necessary | E-item |
+| --- | --- | --- | --- | --- |
+| NP-hardness of MLQST ([`AstralPro.mlqst_npHard`](../../AstralPro/Hardness.lean#L285)) | MLQST with only speciation nodes is MQSST, which is NP-hard | The reduction starts from Lafond and Scornavacca's instances of MQSST built from Cyclic Ordering, which have binary gene trees, and reads their number of species in unary | MQSST allows non-binary gene trees, which are not inputs of MLQST (Definition 1 is for binary trees), so not every instance of MQSST is one of MLQST; and a rooted gene tree lists one gene per species, so the number of species is read in unary, as the construction writes it | none |
+
+Every other formal proof follows the paper's argument; the gaps E5 to E8 are repaired along the
+paper's lines.
+
+## 8. What each result depends on
+
+From [`scripts/Audit.lean`](../../scripts/Audit.lean): the results that use a result from prior work. The others use none.
+
+| Result | Lean | Results from prior work used |
+| --- | --- | --- |
+| Lemma 3 | [`AstralPro.GeneTree.lemma3`](../../AstralPro/Score/Lemmas.lean#L489) | [`External.Mirarab2014.lemma1`](../../AstralPro/External/Mirarab2014/Lemma1.lean#L40) |
+| Lemma 4 | [`AstralPro.lemma4`](../../AstralPro/Score/Lemmas.lean#L830) | [`External.Mirarab2014.lemma1`](../../AstralPro/External/Mirarab2014/Lemma1.lean#L40) |
+| Theorem 1, and on `X` and over all trees | [`AstralPro.theorem1`](../../AstralPro/Algorithm/Theorem1.lean#L206), [`AstralPro.theorem1_restricted`](../../AstralPro/Algorithm/Theorem1.lean#L225), [`AstralPro.theorem1_all_trees`](../../AstralPro/Algorithm/Theorem1.lean#L234) | [`External.Mirarab2014.lemma1`](../../AstralPro/External/Mirarab2014/Lemma1.lean#L40) |
+| Claim 1, outputs | [`AstralPro.claim1_outputs`](../../AstralPro/Rooting/Outputs.lean#L71) | [`External.Mirarab2014.lemma1`](../../AstralPro/External/Mirarab2014/Lemma1.lean#L40) |
+| Claim 2 | [`AstralPro.claim2`](../../AstralPro/Algorithm/Claim2.lean#L414) | [`External.Mirarab2014.lemma1`](../../AstralPro/External/Mirarab2014/Lemma1.lean#L40) |
+| Claim 3, and with Algorithm 2 | [`AstralPro.claim3`](../../AstralPro/Algorithm/RunningTime.lean#L128), [`AstralPro.claim3_buildX`](../../AstralPro/Algorithm/RunningTime.lean#L172) | [`External.ZhangEtAl2018.PartitionBound`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L41) (hypothesis), [`External.ZhangEtAl2018.three_div_p_lt`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L47) |
+| NP-hardness | [`AstralPro.mlqst_npHard`](../../AstralPro/Hardness.lean#L285) | [`External.Mirarab2014.mqsst_npHard_binary`](../../AstralPro/External/Mirarab2014/NPHard.lean#L74) |
+| Consistency under the MSC | [`AstralPro.consistent_msc`](../../AstralPro/Consistency/MSC.lean#L98) | [`External.Mirarab2014.lemma1`](../../AstralPro/External/Mirarab2014/Lemma1.lean#L40), [`External.Mirarab2014.theorem2_exact`](../../AstralPro/External/Mirarab2014/Theorem2.lean#L43) |
+| Theorem 2, ASTRAL-Pro's output | [`AstralPro.theorem2_returns`](../../AstralPro/GDL/Theorem2.lean#L334), [`AstralPro.theorem2_buildX`](../../AstralPro/GDL/Theorem2.lean#L354), [`AstralPro.theorem2_partial_root`](../../AstralPro/GDL/Theorem2.lean#L419) | [`External.Mirarab2014.lemma1`](../../AstralPro/External/Mirarab2014/Lemma1.lean#L40) |
+
+The route check ([`scripts/route_check.py`](../../scripts/route_check.py), against
+[`docs/AstralPro/paper_routes.tsv`](paper_routes.tsv)) finds that every proof uses the results that
+the paper's proof cites, except the differences recorded with their reasons in
+[`docs/AstralPro/route_differences.tsv`](route_differences.tsv): uses of the notation's facts on
+anchors and topologies, which the proofs take for granted; Lemma 1's use of the placement lemma of
+Proposition 1's proof rather than its statement; the repair of E5; and the uses of Theorem 1 and of
+the restricted problem that the consistency statements leave implicit.
+
+## 9. Not formalized
+
+- The experiments (simulated data sets S25 and S100, the plant and fungal data sets), the running
+  times measured, and the implementation ("we used memoization to reduce this time to quadratic
+  (details omitted)", the multithreaded code), which are not mathematical claims.
+- The suggestion that the linear algorithm of Scornavacca et al. (2011) "could also be adapted".
+- Kane and Tao's bound is assumed (Section 2), until the formalization of ASTRAL-III is published.
+
+Every other claim of the paper is formalized. The paper's conjectures are in Section 11.
+
+## 10. The paper in the literature
+
+Searched on 2026-12-06: the papers of the collection's catalogs and their files, the catalogue of
+open questions of the collection, Crossref, Europe PMC, the bioRxiv and arXiv metadata services,
+GitHub, and web searches; bioRxiv full texts could not be fetched.
+
+### Before the paper
+
+- ASTRAL (Mirarab et al., Bioinformatics 2014) solves MQSST by the dynamic program that ASTRAL-Pro
+  reuses with a new weight; ASTRAL-III (Zhang et al., BMC Bioinformatics 2018) builds the search space
+  `X` and bounds the running time; ASTRAL-multi (Rabiee et al., Mol. Phylogenet. Evol. 2019) treats
+  gene copies as alleles. Their results that ASTRAL-Pro uses are in Section 2.
+- Gene tree parsimony (DupTree, iGTP) and the multi-labeled Robinson-Foulds distance (MulRF) are the
+  summary methods for multi-copy gene trees that the paper compares with.
+- Legried, Molloy, Warnow, Roch (RECOMB 2020; J. Comput. Biol. 28(5) (2021)) prove that the unrooted
+  species tree is identifiable under GDL and that ASTRAL run on one random copy per species, or with
+  copies treated as alleles (ASTRAL-multi), is statistically consistent under GDL. Du, Hahn, Nakhleh
+  (bioRxiv 2019) find that sampling one copy per species works well in practice.
+
+### Concurrent work
+
+- Markin and Eulenstein (arXiv 2020-04; Bioinformatics 37(22) (2021)) prove that quartet methods on
+  one random copy per species, and ASTRAL-multi, are statistically consistent under DLCoal, which
+  combines duplication, loss and incomplete lineage sorting. The journal version of ASTRAL-Pro cites
+  the preprint.
+- Molloy and Warnow (bioRxiv 2019-11; Bioinformatics 36 Suppl. 1 (2020), FastMulRFS) prove
+  FastMulRFS consistent under generic duplication and loss models, and note of ASTRAL-Pro's preprint
+  that its consistency assumes correctly rooted and tagged gene trees, "an assumption that is not made
+  for ASTRAL-multi".
+- Hill, Legried, Roch (arXiv 2020-07; Ann. Appl. Probab. 32(6) (2022)) bound the sample complexity of
+  quartet methods under DLCoal; they do not treat ASTRAL-Pro.
+
+### Since the paper
+
+- The corrigendum of 2021 (E2).
+- ASTRAL-Pro 2 (Zhang, Mirarab, Bioinformatics 38(21) (2022)) keeps the per-locus score and changes
+  the search; it resolves polytomies at random and tags the new nodes as duplications. ASTER (Zhang,
+  Nielsen, Mirarab, Mol. Biol. Evol. 42(8) (2025)) introduces ASTRAL-Pro 3, with branch lengths from
+  CASTLES-Pro, and notes that no scalable algorithm weights quartets of multi-copy gene trees. Neither
+  proves a new statement about the per-locus score.
+- DISCO (Willson et al., Syst. Biol. 71(3) (2022)) decomposes multi-copy gene trees into single-copy
+  trees after ASTRAL-Pro's rooting and tagging. Its Theorem 1 states the condition that Theorem 2's
+  argument needs (E5), and it argues that correct tagging fails with positive probability under GDL:
+  a single-copy gene tree that differs from the species tree gets no duplication. The formalization's
+  [`AstralPro.tagging_can_fail`](../../AstralPro/GDL/Prop3.lean#L1322) and [`AstralPro.rooting_can_fail`](../../AstralPro/GDL/Rooting.lean#L195) give examples of wrong tags and
+  wrong roots of positive probability.
+- Reviews and comparisons (Willson, Roddur, Warnow, AlCoB 2021; Mirarab, Nakhleh, Warnow, Annu. Rev.
+  Ecol. Evol. Syst. 2021; Yan et al., Syst. Biol. 2022; Molloy, Warnow 2023) describe ASTRAL-Pro's
+  guarantee as consistency under GDL for correctly rooted and tagged gene trees, and consistency
+  under DLCoal as open.
+- Parsons, Liu, Dua, Markin, Molloy (bioRxiv, preprint): the first version (2026-01) claimed in its
+  abstract that an exclusion-only variant of ASTRAL-Pro's objective is consistent under DLCoal for
+  correctly rooted and tagged gene trees; the second version (2026-04) states it as a conjecture,
+  proves partial lemmas, gives a lineage-swapping case that blocks the argument, and calls the
+  question open.
+- No counterexample to a result of the paper, and no separate proof of the NP-hardness of MLQST, was
+  found.
+
+### Formalizations
+
+No formalization of ASTRAL-Pro, of quartet methods under duplication and loss, or of a birth-death
+model of gene families was found outside this collection. In the collection, lean4-astral formalizes
+ASTRAL (which this repository requires), and lean4-ectoblob formalizes the identifiability theorem of
+Legried et al. (2021) under GDL, with the per-edge law of the process left abstract.
+
+## 11. What's next
+
+### Open directions
+
+- **Consistency with imperfect rooting and tagging.** The paper conjectures that ASTRAL-Pro is
+  consistent under GDL "even when gene trees are imperfectly rooted and tagged". The formalization
+  proves consistency with rootings moved along speciations ([`AstralPro.theorem2_partial_root`](../../AstralPro/GDL/Theorem2.lean#L419)), and
+  that Algorithm 1's tags and roots are wrong with positive probability. The aim: consistency when the
+  gene trees are rooted and tagged by Algorithm 1. What stands in the way: a wrong tag changes which
+  quartets count, so the score of a gene tree is no longer bounded by that of the species tree on
+  every sample; the argument would have to show that the errors are rare enough, or balanced.
+- **Consistency under DLCoal.** Open (the paper; Parsons et al. leave it open). The GDL model here
+  has no coalescence; a formal DLCoal model would combine it with the multispecies coalescent of the
+  collection's root library on each locus.
+- **Quartet weighting and multifurcating gene trees** (the paper's Discussion, ASTER): a per-locus
+  score for gene trees with polytomies that keeps the quartets a polytomy resolves, and its
+  computation by the dynamic program.
+
+### Simpler proofs
+
+- Proposition 3's reconciliation: the map sending a node of the gene tree to the least common
+  ancestor in the species tree of its species is already a reconciliation with the true tags, since
+  a speciation's two sides have their species in the two children of its node; this avoids locating
+  each event of the history. Not checked in Lean; the formalization follows the paper's event map.
+- Definition 2's second form holds in every rooted tree in one direction: the least common ancestor
+  of a triple is that of one of its cross pairs (two least common ancestors sharing a gene are
+  nested); the other direction needs the topology. This is how [`AstralPro.GeneTree.isSQ_iff`](../../AstralPro/Score/Quartets.lean#L757) is
+  proved; the paper gives no proof.
+
+### The formalization
+
+- [`AstralPro/External/ZhangEtAl2018`](../../AstralPro/External/ZhangEtAl2018) holds Kane and Tao's bound as a hypothesis; once the
+  formalization of ASTRAL-III is published, it is proved from its theorem.
+- The GDL model ([`AstralPro.Defs`](../../AstralPro/Defs.lean), [`AstralPro/GDL/`](../../AstralPro/GDL)), with its proof that it is a probability
+  distribution and that its observed gene trees are reconciled with the species tree, is a foundation
+  that other papers of the hub need (Legried et al. 2021 under GDL, ASTRAL-Pro 2): it belongs in the
+  hub's library, `PhyloSpeciesTree`.
+- ASTRAL's recursion for any symmetric weight of tripartitions ([`AstralPro.dpValue`](../../AstralPro/Algorithm/DP.lean#L30),
+  [`AstralPro.dpValue_spec`](../../AstralPro/Algorithm/DP.lean#L297)) generalizes the root library's [`Phylogenetics.astralValue`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/Tree/AstralDP.lean#L922), which is its
+  case for quartet weights; it belongs in the root library, which wASTRAL and ASTER also need.

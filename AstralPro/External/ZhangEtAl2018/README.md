@@ -24,5 +24,5 @@ clusters with `A = A₁ ⊎ A₂`; Kane and Tao's Theorem 1 bounds that number b
 
 The ASTRAL-III paper, with Kane and Tao's theorem, is formalized in its own repository of the
 collection, lean4-astral-iii. Until that repository is published, `PartitionBound` is a named
-hypothesis of the statements that use it (`AstralPro.claim3`, `AstralPro.claim3_buildX`); then this
+hypothesis of the statements that use it ([`AstralPro.claim3`](../../Algorithm/RunningTime.lean#L128), [`AstralPro.claim3_buildX`](../../Algorithm/RunningTime.lean#L172)); then this
 module requires it and proves `PartitionBound` from its theorem.
