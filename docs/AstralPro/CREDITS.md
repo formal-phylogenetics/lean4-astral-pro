@@ -63,3 +63,22 @@ Figures, from 2026-12-05 22:51 CST (UTC-06:00) to the commit that completes [`RE
 
 The figures come from the session transcript (the skill's `scripts/session_stats.py`). They leave
 out the maintainer's time and the other sessions of the ASTRAL family that ran at the same time.
+
+## Requiring lean4-astral-iii (2026-12-06)
+
+The formalization was published at `48047a4` with Claim 3 conditional on Kane and Tao's bound. When
+the maintainer reported that lean4-astral-iii was published, the main session, in the same session
+and with no sub-agent:
+
+- required lean4-astral-iii at the commit of its catalog entry, and proved Kane and Tao's bound and
+  its exponent from its theorems, which removed the hypothesis from Claim 3;
+- replaced its own restatements of two of ASTRAL's results by those of lean4-astral-ii and
+  lean4-astral-iii, whose names they shared, so that the libraries can be imported together;
+- reran the build, the audit, the route check and Comparator, and updated the documents.
+
+Figures, from the maintainer's message (2026-12-06 08:19 CST) to the commit that completes the change
+(`0265ddc`, 08:30 CST):
+
+- elapsed time: 0.18 hours;
+- main session: 67 tool calls; tokens: 0.07 M output, 0.15 M input, 15 M cache reads;
+- model calls: Claude Opus 5.5, 65 by the main session.
