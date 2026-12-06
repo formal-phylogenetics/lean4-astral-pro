@@ -89,8 +89,9 @@ related_formalizations:
 status:
   scope: >-
     Every mathematical claim of the paper and of its supplement is formalized and proved by the
-    paper's arguments, except the NP-hardness, whose reduction starts from the instances of MQSST
-    with binary gene trees. Claim 3 is conditional on Kane and Tao's bound, a named hypothesis
+    paper's arguments, with two departures: Theorem 2 adds the step that the species tree is the
+    only optimum, which the paper's argument lacks, and the NP-hardness's reduction starts from the
+    instances of MQSST with binary gene trees. Claim 3 is conditional on Kane and Tao's bound, a named hypothesis
     until the formalization of ASTRAL-III is published. MLQST is read over binary species trees,
     Claim 2 as "both methods return the same trees", Proposition 2's shared ancestral locus as the
     descent of loci; running times are counts of operations; the GDL model is defined as Arvestad et
@@ -120,11 +121,13 @@ fidelity:
     choice"; Proposition 2's shared ancestral locus as the descent of the loci of the genes from the
     locus of the anchor LCA; Claim 2 as "both methods, on the same X, return the same trees", for gene
     trees in which every species has a gene, as the formalization of ASTRAL needs; Claim 3 conditional
-    on Kane and Tao's bound. Proofs (Section 7): every proof follows the paper's argument, except the
-    NP-hardness, whose reduction starts from Lafond and Scornavacca's instances of MQSST, which have
-    binary gene trees, with the number of species read in unary. Gaps repaired along the paper's
-    lines (Section 3): Theorem 2's argument gives an optimum, not the only one (E5); unstated steps of
-    the proofs of Proposition 1 and Lemmas 2 and 3 (E6, E7, E8). Readings: gene trees are binary
+    on Kane and Tao's bound. Proofs (Section 7): every proof follows the paper's argument, with two
+    departures: Theorem 2's argument gives an optimum, not the only one (E5), and the proof adds that
+    with probability tending to 1 a family has no duplication and no loss, on whose gene tree every
+    other binary tree scores less; the NP-hardness's reduction starts from Lafond and Scornavacca's
+    instances of MQSST, which have binary gene trees, with the number of species read in unary.
+    Unstated steps proved along the paper's lines (Section 3): in the proofs of Propositions 1 and 3,
+    Lemmas 2 to 4 and Claim 1 (E6 to E11). Readings: gene trees are binary
     hierarchies on their genes with the input's orientation and Boolean tags; species trees are
     unrooted binary trees by the sides of their splits; the outputs of the dynamic program are all the
     trees that backtracking can return; the GDL model is defined by first-event probabilities on

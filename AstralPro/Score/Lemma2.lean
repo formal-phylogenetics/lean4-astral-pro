@@ -1195,7 +1195,9 @@ balanced cases (two species in `M₁` in one part, two in `M₂` in the two othe
 unbalanced cases of `(S1)` (two species in `M_x` in one part, one in `M_{3-x}` and one in `M₃` in the
 two other parts); distinct cases give distinct sets of species, since the sets of `M_w` are
 pairwise disjoint and so are the parts of `P`; so their number is the sum `(S2)`, which is formula
-(3). -/
+(3). The supplement leaves three of these steps unstated (E7 in the report): that `M₁`, `M₂` and `M₃`
+are pairwise disjoint (Step 1), that every case is the set of species of a quartet `Q →^w P`
+(Step 3), and that distinct cases give distinct sets of species (Step 4). -/
 theorem lemma2 (hG : G.IsTagged) {w : Finset (Fin G.m)} (hw : w ∈ G.internal)
     (hs : G.spec w = true) {P₁ P₂ P₃ : Finset X} (hP : IsTripartition P₁ P₂ P₃) :
     (#((univ.filter (G.MapsLeft w {P₁, P₂, P₃})).image G.species) : ℝ) =

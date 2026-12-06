@@ -13,6 +13,7 @@ def4	definition	0
 def5	definition	0
 def5:gene	definition	0
 def6	definition	0
+def6:depends	claim	0
 def7	definition	0
 def8	definition	0
 eq3	definition	0
@@ -21,6 +22,7 @@ mm:topologies	claim	0
 def2:equiv	claim	0
 prop1	proposition	1
 prop1:unrooted	claim	0	prop1
+prop1:anchorLCA	claim	0
 prop2	proposition	1
 def5:missing	claim	0
 lemma1	lemma	1	prop1
@@ -31,8 +33,10 @@ thm1	theorem	1	lemma4
 thm1:all-trees	claim	0	thm1
 res:restricted	claim	0	lemma4
 claim1	claim	1	claim1:general
-claim1:general	claim	1
+claim1:classes	claim	0
+claim1:general	claim	1	claim1:classes
 claim1:duploss	claim	0
+claim1:outputs	claim	1	claim1:classes
 # Claim 2's sketch: with only speciations each quartet is an SQ alone in its class (claim2:quartets), so
 # each quartet is counted once and the objective is ASTRAL's (sc:reduce, stated again in "Statistical
 # Consistency"); with Lemma 4 the sums of the weights over a tree agree.
@@ -50,6 +54,7 @@ alg1:time:tag	claim	0
 alg1:time	claim	0
 alg2:F	claim	0
 alg2:poly	claim	0
+alg2:I	claim	0
 prop3	proposition	1	prop3:reconciled,prop3:support
 prop3:reconciled	claim	1
 prop3:support	claim	0
@@ -69,7 +74,9 @@ fig7:anchors	example	0
 fig7:classes	example	0
 fig7:classes-z	example	0
 fig7:classes-xy	example	0
+fig7:w-spec	example	0
 disc:tags	claim	0
+disc:root	claim	0
 # Results of lean4-astral (Mirarab et al. 2014) that the proofs use, restated in AstralPro/External/Mirarab2014/.
 astral:supp:lemma1	lemma	0
 astral:thm2	theorem	0

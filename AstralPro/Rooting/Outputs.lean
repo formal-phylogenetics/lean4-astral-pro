@@ -5,14 +5,15 @@ public import AstralPro.Algorithm.Theorem1
 public import AstralPro.Algorithm.TreeWeight
 
 /-!
-# Claim 1 for the classes and for the outputs
+# Claim 1 for the outputs
 
 The supplement's sketch of proof of Claim 1: "We observe that the equivalence classes of quartets in
 all partially-correctly-rooted trees stay the same (although all quartet trees in the same equivalence
 class may change from balanced to unbalanced or vice versa), and thus any partially-correct-rooting of
 gene trees will result in the same species tree."
 
-* `claim1_classes`: rerooting along speciations keeps the SQs and the equivalence of SQs.
+* `GeneTree.claim1_classes` (in `AstralPro.Rooting.Claim1`): rerooting along speciations keeps the
+  SQs and the equivalence of SQs, hence the per-locus score (`GeneTree.claim1_general`).
 * `outputs_eq_of_plScore_eq`: ASTRAL-Pro's outputs depend only on the per-locus scores of the gene
   trees (both recursions return exactly the optimal trees of the same objective).
 * `claim1_outputs`: so rerooting every gene tree along speciations leaves ASTRAL-Pro's outputs
@@ -26,18 +27,6 @@ namespace AstralPro
 open Finset Phylogenetics
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
-
-omit [Fintype X] in
-/-- **The classes stay the same** (`claim1:classes`, the supplement's sketch of Claim 1). If every
-internal node strictly above the cluster `C` is a speciation, the rerooted tree has the same SQs, and
-two SQs are equivalent in it exactly when they are equivalent in `G`. -/
-theorem GeneTree.claim1_classes {G : GeneTree X} (hG : G.IsTagged) {C : Finset (Fin G.m)}
-    (hC : C ∈ G.clusters) (hCu : C ≠ univ) (hpath : ∀ V ∈ G.internal, C ⊂ V → G.spec V = true)
-    (Q₁ Q₂ : Finset (Fin G.m)) :
-    ((G.reroot C).IsSQ Q₁ ↔ G.IsSQ Q₁) ∧
-      (G.IsSQ Q₁ → G.IsSQ Q₂ → ((G.reroot C).Equivalent Q₁ Q₂ ↔ G.Equivalent Q₁ Q₂)) :=
-  ⟨GeneTree.root_isSQ_reroot_iff hG hC hCu hpath, fun h₁ h₂ =>
-    and_congr_right fun hs => GeneTree.root_anchorLCA_reroot_iff hG hC hCu hpath h₁ h₂ hs⟩
 
 /-- **The outputs depend only on the scores.** For tagged gene trees `𝒢` and `𝒢'` such that every
 binary tree has the same per-locus score with respect to both, ASTRAL-Pro returns the same trees on

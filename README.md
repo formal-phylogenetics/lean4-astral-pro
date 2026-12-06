@@ -44,17 +44,17 @@ The theorems marked ✓ are compared with their statements in the Challenge
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
-| Proposition 1 ✓ | [`AstralPro.GeneTree.prop1`](AstralPro/Score/Quartets.lean#L1021) | Equivalent SQs (same species, same anchor LCA) have the same tree on species. |
-| Lemma 2 ✓ | [`AstralPro.GeneTree.lemma2`](AstralPro/Score/Lemma2.lean#L1199) | At a speciation node `w`, the number of SQ classes mapped from left to a tripartition `P` is `QI_pro(P, M_w)`, formula (3). |
-| Lemma 4 ✓ | [`AstralPro.lemma4`](AstralPro/Score/Lemmas.lean#L830) | The per-locus quartet score of a binary species tree is the sum of `w_pro` over its nodes. |
+| Proposition 1 ✓ | [`AstralPro.GeneTree.prop1`](AstralPro/Score/Quartets.lean#L1022) | Equivalent SQs (same species, same anchor LCA) have the same tree on species. |
+| Lemma 2 ✓ | [`AstralPro.GeneTree.lemma2`](AstralPro/Score/Lemma2.lean#L1201) | At a speciation node `w`, the number of SQ classes mapped from left to a tripartition `P` is `QI_pro(P, M_w)`, formula (3). |
+| Lemma 4 ✓ | [`AstralPro.lemma4`](AstralPro/Score/Lemmas.lean#L745) | The per-locus quartet score of a binary species tree is the sum of `w_pro` over its nodes. |
 | Theorem 1 ✓ | [`AstralPro.theorem1`](AstralPro/Algorithm/Theorem1.lean#L206) | With all bipartitions, ASTRAL-Pro returns a tree, and every tree it can return, whatever the rule for breaking ties, solves MLQST. |
 | Theorem 1, over all trees ✓ | [`AstralPro.theorem1_all_trees`](AstralPro/Algorithm/Theorem1.lean#L234) | It scores at least as much as every unrooted tree, binary or not. |
-| Claim 1 ✓ | [`AstralPro.GeneTree.claim1`](AstralPro/Rooting/Claim1.lean#L1028) | Rerooting along a path of speciations keeps the tagged tree valid and its per-locus score. |
+| Claim 1 ✓ | [`AstralPro.GeneTree.claim1`](AstralPro/Rooting/Claim1.lean#L1037) | Rerooting along a path of speciations keeps the tagged tree valid and its per-locus score. |
 | Claim 2 | [`AstralPro.claim2`](AstralPro/Algorithm/Claim2.lean#L414) | With only speciations and every species present, ASTRAL-Pro and ASTRAL return the same trees. |
 | Claim 3 | [`AstralPro.claim3`](AstralPro/Algorithm/RunningTime.lean#L128) | Under Kane and Tao's bound, at most `D · (2\|X\| + 1)^1.73` evaluations of `QI_pro`. |
-| Proposition 3 ✓ | [`AstralPro.GDLModel.prop3`](AstralPro/GDL/Prop3.lean#L1264) | Under GDL, every SQ of a correctly rooted and tagged gene tree has the topology of the species tree. |
-| Theorem 2 ✓ | [`AstralPro.theorem2`](AstralPro/GDL/Theorem2.lean#L323), [`AstralPro.theorem2_returns`](AstralPro/GDL/Theorem2.lean#L334) | Under GDL, the probability that the species tree is the only solution of MLQST, and that ASTRAL-Pro returns it, tends to 1. |
-| "Restricting to `X`" | [`AstralPro.theorem2_buildX`](AstralPro/GDL/Theorem2.lean#L354) | The same with the search space of Algorithm 2. |
+| Proposition 3 ✓ | [`AstralPro.GDLModel.prop3`](AstralPro/GDL/Prop3.lean#L1266) | Under GDL, every SQ of a correctly rooted and tagged gene tree has the topology of the species tree. |
+| Theorem 2 ✓ | [`AstralPro.theorem2`](AstralPro/GDL/Theorem2.lean#L326), [`AstralPro.theorem2_returns`](AstralPro/GDL/Theorem2.lean#L337) | Under GDL, the probability that the species tree is the only solution of MLQST, and that ASTRAL-Pro returns it, tends to 1. |
+| "Restricting to `X`" | [`AstralPro.theorem2_buildX`](AstralPro/GDL/Theorem2.lean#L357) | The same with the search space of Algorithm 2. |
 | NP-hardness | [`AstralPro.mlqst_npHard`](AstralPro/Hardness.lean#L285) | The decision version of MLQST is NP-hard. |
 
 The Challenge also compares [`AstralProChallenge.hasSum_condLaw`](palomar/AstralPro/Challenge.lean#L652) (the GDL law is a probability
@@ -80,11 +80,13 @@ requires it and proves the hypothesis from its theorem.
 | E5 | Theorem 2's argument shows that the species tree attains the maximum score, not that it is the only tree that does, which consistency needs. The theorem holds: with probability tending to 1 a gene family has no duplication and no loss, and on its gene tree every other tree scores less. |
 | E2 | A corrigendum (2021) corrects Definition 1 and the proof of Proposition 1; the formalization follows the corrected texts. |
 | E1 | Figure 1's caption names the least common ancestors of the triples of its SQ as `u` or `v`; they are `u` and the root. |
-| E6, E7, E8 | Steps of the proofs of Proposition 1 and Lemmas 2 and 3 are left unstated; they hold and are proved along the paper's lines. |
+| E9 | The first sentence of the proof of Lemma 1 equates "`P` can anchor `Q`" with "every tree with the node `P` matches `Q`", which is false as written; the proof does not use it. The proofs of Lemmas 3 and 4 need the part of it that is true, which is proved. |
+| E6, E7, E8, E10, E11 | Steps of the proofs of Propositions 1 and 3, Lemmas 2 and 3 and Claim 1 are left unstated; they hold and are proved along the paper's lines. |
 
 The full list is in [REPORT.md](docs/AstralPro/REPORT.md). Every formal proof follows the paper's
-argument, except the NP-hardness, which reduces from the instances of MQSST with binary gene trees,
-as the binary input of MLQST requires ([REPORT.md](docs/AstralPro/REPORT.md), Section 7).
+argument, with two departures ([REPORT.md](docs/AstralPro/REPORT.md), Section 7): Theorem 2 adds the
+step that gives uniqueness (E5), and the NP-hardness reduces from the instances of MQSST with binary
+gene trees, as the binary input of MLQST requires.
 
 ## Trust
 

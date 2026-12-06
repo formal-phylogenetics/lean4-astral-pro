@@ -314,12 +314,15 @@ consistent estimator of the species tree for correctly rooted and tagged gene tr
 that the unrooted species tree is the only optimal solution tends to `1`.
 
 The paper's argument (every SQ matches the species tree, Proposition 3) gives that the species
-tree is optimal on every input (`GDLModel.plScore_le`); uniqueness needs a gene family on which it
-scores strictly more than every other binary tree. With probability tending to `1`, one of the
-families has the history with no event, whose gene tree has one gene in each species, only
-speciations and the topology of the species tree; there the per-locus score of a binary tree counts
-the quartet trees it shares with the species tree (Claim 2), and every other binary tree misses
-one. -/
+tree is optimal on every input (`GDLModel.plScore_le`).
+
+Departure from the paper: consistency also needs that no other tree is optimal, which the paper's
+argument does not give, since samples on which another tree ties with the species tree have
+positive probability (E5 in the report). The proof adds this step. With probability tending to `1`,
+one of the families has the history with no event, whose gene tree has one gene in each species,
+only speciations and the topology of the species tree; there the per-locus score of a binary tree
+counts the quartet trees it shares with the species tree (Claim 2), and every other binary tree
+misses one, so the species tree scores strictly more than every other binary tree. -/
 theorem theorem2 (M : GDLModel X) {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {H : ℕ → Ω → History} (hH : IsGDLSample M P H) :
     Tendsto (fun k => P {ω | ∀ T, IsMLQSTOptimal (gdlTrees M H k ω) T ↔

@@ -33,7 +33,8 @@ set meets two regions, and then it is a speciation in both rootings, so the SQs 
 the smallest such (`root_anchorLCA_spec`), and two SQs on the same species meet the regions alike;
 so their anchor LCAs coincide in one rooting exactly when they coincide in the other
 (`root_anchorLCA_reroot_iff`), and the classes that the score counts are the same
-(`root_plScore_reroot`).
+(`root_plScore_reroot`). The supplement's sketch states that the classes stay the same and gives no
+argument (E11 in the report).
 -/
 
 @[expose] public noncomputable section
@@ -983,8 +984,20 @@ theorem root_isTagged_reroot (hG : G.IsTagged) {C : Finset (Fin G.m)} (hC : C �
   exact ⟨hR, hleft, hdisj⟩
 
 omit [Fintype X] in
+/-- **The classes stay the same** (`claim1:classes`, the supplement's sketch of Claim 1). If every
+internal node strictly above the cluster `C` is a speciation, the rerooted tree has the same SQs, and
+two SQs are equivalent in it exactly when they are equivalent in `G`. -/
+theorem claim1_classes (hG : G.IsTagged) {C : Finset (Fin G.m)}
+    (hC : C ∈ G.clusters) (hCu : C ≠ univ) (hpath : ∀ V ∈ G.internal, C ⊂ V → G.spec V = true)
+    (Q₁ Q₂ : Finset (Fin G.m)) :
+    ((G.reroot C).IsSQ Q₁ ↔ G.IsSQ Q₁) ∧
+      (G.IsSQ Q₁ → G.IsSQ Q₂ → ((G.reroot C).Equivalent Q₁ Q₂ ↔ G.Equivalent Q₁ Q₂)) :=
+  ⟨root_isSQ_reroot_iff hG hC hCu hpath, fun h₁ h₂ =>
+    and_congr_right fun hs => root_anchorLCA_reroot_iff hG hC hCu hpath h₁ h₂ hs⟩
+
+omit [Fintype X] in
 /-- The rerooted tree has the same per-locus score: its SQs and their topologies are those of `G`,
-and two SQs on the same species are equivalent in one tree exactly when they are in the other. -/
+and its classes of SQs are those of `G` (`claim1_classes`). -/
 theorem root_plScore_reroot (hG : G.IsTagged) {C : Finset (Fin G.m)} (hC : C ∈ G.clusters)
     (hCu : C ≠ univ) (hpath : ∀ V ∈ G.internal, C ⊂ V → G.spec V = true)
     (T : Finset (Finset X)) : (G.reroot C).plScore T = G.plScore T := by
@@ -1004,11 +1017,7 @@ theorem root_plScore_reroot (hG : G.IsTagged) {C : Finset (Fin G.m)} (hC : C ∈
   have h₁ := hmem hQ₁
   have h₂ := hmem hQ₂
   simp only [Prod.mk.injEq]
-  constructor
-  · rintro ⟨hs, ha⟩
-    exact ⟨hs, (root_anchorLCA_reroot_iff hG hC hCu hpath h₁ h₂ hs).1 ha⟩
-  · rintro ⟨hs, ha⟩
-    exact ⟨hs, (root_anchorLCA_reroot_iff hG hC hCu hpath h₁ h₂ hs).2 ha⟩
+  exact (claim1_classes hG hC hCu hpath Q₁ Q₂).2 h₁ h₂
 
 omit [Fintype X] in
 /-- **Claim 1, the supplement's form** (`claim1:general`). If every internal node strictly above the cluster

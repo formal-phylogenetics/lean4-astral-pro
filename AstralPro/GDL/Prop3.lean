@@ -322,7 +322,9 @@ The supplement's proof. Let `Ω(G|Q)` have the topology `ab|cd`, let `w_G` be th
 are below different children of `w_S`. If `Q ⊥ G`, then `c, d ∈ v_G`. If `Q ◁ G`, then `d ∉ w_G`
 and the least common ancestor of `d` and `w_G` is a speciation, so `α(d)` and `w_S ⊇ u_S` are below
 different children of its node. Either way `u_S` holds `α(a), α(b)` and not `α(c), α(d)`, so `σ`
-has the split `α(a)α(b)|α(c)α(d)`. -/
+has the split `α(a)α(b)|α(c)α(d)`. The supplement uses without saying it that the least common
+ancestor of `d` and `w_G` is a speciation; it is the least common ancestor of `a, c, d`, a speciation
+since `Q` is an SQ (E10 in the report). -/
 theorem prop3_of_isReconciled {G : GeneTree X} (hG : G.IsTagged) {σ : Finset (Finset X)}
     (hσ : IsHierarchy σ) {ρ : Finset (Fin G.m) → Finset X} (hρ : G.IsReconciled σ ρ)
     {Q : Finset (Fin G.m)} (hQ : G.IsSQ Q) : G.Matches (unroot σ) Q := by

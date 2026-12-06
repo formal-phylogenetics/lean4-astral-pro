@@ -864,7 +864,8 @@ gene of the same species in `{a, b, c, d}` is. In the unbalanced case, `d'` is n
 (`quartets_not_mem_of_label_eq`), and the other three genes of `Q₂` are below its anchor LCA `W`.
 In the balanced case, all four genes of `Q₂` are below `W`: otherwise `Q₂` has the unbalanced
 topology at `W` with a gene `d''` outside `W`, and the unbalanced case applied to `Q₂` puts no gene
-of the species of `d''` below `W`, while `{a, b, c, d}` has such a gene, below `W`. -/
+of the species of `d''` below `W`, while `{a, b, c, d}` has such a gene, below `W`. The supplement
+places the genes of `Q₂` without these two arguments (E6 in the report). -/
 theorem quartets_equivalent (hG : G.IsTagged) {Q₂ W W₁ W₂ : Finset (Fin G.m)} {a b c d : Fin G.m}
     (h₁ : G.IsSQ {a, b, c, d}) (h₂ : G.IsSQ Q₂) (h : G.Equivalent {a, b, c, d} Q₂)
     (hW : W ∈ G.clusters) (hW₁ : W₁ ∈ childClusters G.clusters W)
@@ -1093,7 +1094,11 @@ theorem quartets_postBefore_iff (hG : G.IsTagged) {W W₁ W₂ u v : Finset (Fin
     exact ⟨(mem_childClusters.1 hW₂).2.1.subset (hv hz), disjoint_right.1 hdisj (hv hz)⟩
 
 omit [Fintype X] in
-/-- **Lemma 1** (`lemma1`). If `Q₁ ≡ Q₂` and `Q₁ →^w P` then `Q₂ →^w P`. -/
+/-- **Lemma 1** (`lemma1`). If `Q₁ ≡ Q₂` and `Q₁ →^w P` then `Q₂ →^w P`.
+
+The proof checks the three conditions of Definition 7 for `Q₂`, as the supplement's points (i) to
+(iii) do. The supplement's first sentence, that `P` can anchor `Q₁` only if every species tree with
+the node `P` matches `Ω(G|Q₁)`, is false as written and is not used (E9 in the report). -/
 theorem lemma1 (hG : G.IsTagged) {Q₁ Q₂ w : Finset (Fin G.m)} {P : Finset (Finset X)}
     (h₂ : G.IsSQ Q₂) (h : G.Equivalent Q₁ Q₂) (h₁ : G.MapsLeft w P Q₁) : G.MapsLeft w P Q₂ := by
   obtain ⟨hs₁, hw, hcan, u, hu, hfirst, B, hB, hsub⟩ := h₁

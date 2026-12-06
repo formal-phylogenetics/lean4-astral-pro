@@ -1,6 +1,7 @@
 module
 
 public import AstralPro.Score.Lemma2
+public import AstralPro.Score.AnchorLCA
 public import Astral.Approach.Tripartitions
 public import AstralPro.External.Mirarab2014.Lemma1
 
@@ -485,7 +486,14 @@ private theorem block_structure {T : Finset (Finset X)} (hT : IsBinaryTree T)
   · exact absurd h.symm hne
 
 /-- **Lemma 3** (`lemma3`). An SQ `Q` whose topology matches the binary species tree `T` is mapped
-from left, `Q →^{ψ_G(Q)} P`, to exactly one node `P` of `T`. -/
+from left, `Q →^{ψ_G(Q)} P`, to exactly one node `P` of `T`.
+
+The supplement's proof: of the two nodes of `T` that imply the topology `ab|cd` of `Q` (Lemma 1 of
+ASTRAL's supplement), only one has `α(a)` and `α(b)` in one part, where `{a, b}` is the cherry below
+the first anchor in postorder. Two steps are left unstated there and proved here: that one anchor
+comes first and holds a cherry of `Ω(G|Q)` (E8 in the report), and that no other node of `T` has `Q`
+mapped to it, since a node of `T` with `α(a), α(b)` in one part and `α(c)`, `α(d)` in the two others
+is one of the two (E9). -/
 theorem lemma3 (hG : G.IsTagged) {T : Finset (Finset X)} (hT : IsBinaryTree T)
     {Q : Finset (Fin G.m)} (hQ : G.IsSQ Q) (hM : G.Matches T Q) :
     ∃! P, P ∈ Astral.vertices T ∧ G.MapsLeft (G.anchorLCA Q) P Q := by
@@ -578,7 +586,8 @@ theorem lemma3 (hG : G.IsTagged) {T : Finset (Finset X)} (hT : IsBinaryTree T)
       exact h12 (e₁.trans e₂.symm)
     · rfl
 
-/-- An SQ mapped from left to a node of a binary species tree matches it. -/
+/-- An SQ mapped from left to a node of a binary species tree matches it: the inclusion of
+equation (S5) that the supplement leaves unstated (E9 in the report). -/
 theorem matches_of_mapsLeft (hG : G.IsTagged) {T : Finset (Finset X)} (hT : IsBinaryTree T)
     {Q w : Finset (Fin G.m)} {P : Finset (Finset X)} (hP : P ∈ Astral.vertices T)
     (h : G.MapsLeft w P Q) : G.Matches T Q := by
@@ -595,100 +604,6 @@ theorem matches_of_mapsLeft (hG : G.IsTagged) {T : Finset (Finset X)} (hT : IsBi
     mem_speciesSides_iff hT hQ.2.1 ((isVertexPartition_of_mem hP).mem B hB) hBx hx2]
 
 /-! ### The classes of SQs, by node of the species tree and by anchor LCA -/
-
-omit [Fintype X] in
-/-- The anchor LCA of a quartet is the least common ancestor of three of its genes. -/
-private theorem exists_three_lca (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : #Q = 4) :
-    ∃ T ⊆ Q, #T = 3 ∧ G.lcaOf T = G.anchorLCA Q := by
-  have hH := hG.binary.1
-  obtain ⟨a₁, a₂, hne, heq⟩ := card_eq_two.1 (card_anchors hG hQ)
-  have h₁ := isAnchor_of_mem (show a₁ ∈ G.anchors Q by rw [heq]; exact mem_insert_self _ _)
-  have h₂ := isAnchor_of_mem (show a₂ ∈ G.anchors Q by
-    rw [heq]; exact mem_insert_of_mem (mem_singleton_self _))
-  have hsup : (G.anchors Q).sup id = a₁ ∪ a₂ := by
-    rw [heq, sup_insert, sup_singleton]
-    rfl
-  have hl₁ := lca_inter_anchor hG h₁
-  have hl₂ := lca_inter_anchor hG h₂
-  -- `R`: the genes of `Q` below the two anchors, with the same least common ancestor `W`
-  set R := Q ∩ (a₁ ∪ a₂) with hR
-  have hRQ : R ⊆ Q := inter_subset_left
-  have h₁R : Q ∩ a₁ ⊆ R := inter_subset_inter_left subset_union_left
-  have h₂R : Q ∩ a₂ ⊆ R := inter_subset_inter_left subset_union_right
-  have hc₁ := two_le_card_inter hG h₁
-  have hc₂ := two_le_card_inter hG h₂
-  have hRn : R.Nonempty := card_pos.1 ((by omega : 0 < 2).trans_le (hc₁.trans (card_le_card h₁R)))
-  set W := lca G.clusters (a₁ ∪ a₂) with hW_def
-  have hlR : lca G.clusters R = W := by
-    refine subset_antisymm (lca_mono _ inter_subset_right) (lca_subset (hH.lca_mem hRn) ?_)
-    refine union_subset ?_ ?_
-    · exact hl₁ ▸ lca_mono _ h₁R
-    · exact hl₂ ▸ lca_mono _ h₂R
-  have hR3 : 3 ≤ #R := by
-    by_contra hlt
-    have e₁ : Q ∩ a₁ = R := eq_of_subset_of_card_le h₁R (by omega)
-    have e₂ : Q ∩ a₂ = R := eq_of_subset_of_card_le h₂R (by omega)
-    exact hne (by rw [← hl₁, ← hl₂, e₁, e₂])
-  have hW : W ∈ G.clusters := hlR ▸ hH.lca_mem hRn
-  have hRW : R ⊆ W := hlR ▸ subset_lca _ _
-  have h2W : 2 ≤ #W := hc₁.trans (card_le_card (h₁R.trans hRW))
-  -- two genes of `R` in two children of `W`, and a third gene of `R`
-  obtain ⟨r₁, hr₁⟩ := hRn
-  obtain ⟨C₁, hC₁, hr₁C⟩ := hH.exists_mem_childClusters h2W (hRW hr₁)
-  have hRC : ¬ R ⊆ C₁ := fun h =>
-    (mem_childClusters.1 hC₁).2.1.2 (hlR ▸ lca_subset (mem_childClusters.1 hC₁).1 h)
-  obtain ⟨r₂, hr₂, hr₂C⟩ := not_subset.1 hRC
-  obtain ⟨C₂, hC₂, hr₂C₂⟩ := hH.exists_mem_childClusters h2W (hRW hr₂)
-  have hC₁₂ : C₁ ≠ C₂ := fun h => hr₂C (h ▸ hr₂C₂)
-  have hlca₂ : lca G.clusters {r₁, r₂} = W :=
-    hH.lca_pair_eq_of_mem_childClusters hW hC₁ hC₂ hC₁₂ hr₁C hr₂C₂
-  have h₁₂ : r₁ ≠ r₂ := fun h => hr₂C (h ▸ hr₁C)
-  obtain ⟨r₃, hr₃⟩ : (R \ {r₁, r₂}).Nonempty := by
-    rw [← card_pos]
-    have := le_card_sdiff {r₁, r₂} R
-    have := card_le_two (a := r₁) (b := r₂)
-    omega
-  obtain ⟨hr₃R, hr₃'⟩ := mem_sdiff.1 hr₃
-  simp only [mem_insert, mem_singleton, not_or] at hr₃'
-  refine ⟨{r₁, r₂, r₃}, ?_, card_eq_three.2 ⟨r₁, r₂, r₃, h₁₂, Ne.symm hr₃'.1, Ne.symm hr₃'.2, rfl⟩,
-    ?_⟩
-  · intro z hz
-    simp only [mem_insert, mem_singleton] at hz
-    rcases hz with rfl | rfl | rfl <;> exact hRQ ‹_›
-  · show lca G.clusters {r₁, r₂, r₃} = lca G.clusters ((G.anchors Q).sup id)
-    rw [hsup]
-    refine subset_antisymm (lca_subset hW ?_) ?_
-    · intro z hz
-      simp only [mem_insert, mem_singleton] at hz
-      rcases hz with rfl | rfl | rfl <;> exact hRW ‹_›
-    · have := lca_mono G.clusters (show ({r₁, r₂} : Finset (Fin G.m)) ⊆ {r₁, r₂, r₃} by
-        intro z hz
-        simp only [mem_insert, mem_singleton] at hz ⊢
-        tauto)
-      rw [hlca₂] at this
-      exact this
-
-omit [Fintype X] in
-/-- The anchor LCA of an SQ is a speciation: it is the least common ancestor of three of its genes
-(the proof of Proposition 1). -/
-private theorem spec_anchorLCA (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : G.IsSQ Q) :
-    G.spec (G.anchorLCA Q) = true := by
-  obtain ⟨T, hTQ, hT3, hT⟩ := exists_three_lca hG hQ.1
-  rw [← hT]
-  exact hQ.2.2 T hTQ hT3
-
-omit [Fintype X] in
-/-- The anchor LCA of a quartet is an internal node. -/
-private theorem anchorLCA_mem_internal (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : #Q = 4) :
-    G.anchorLCA Q ∈ G.internal := by
-  have hH := hG.binary.1
-  obtain ⟨a₁, a₂, -, heq⟩ := card_eq_two.1 (card_anchors hG hQ)
-  have hm : a₁ ∈ G.anchors Q := by rw [heq]; exact mem_insert_self _ _
-  have h₁ := isAnchor_of_mem hm
-  have hsub : a₁ ⊆ (G.anchors Q).sup id := le_sup (f := id) hm
-  have hn : ((G.anchors Q).sup id).Nonempty :=
-    (card_pos.1 (by have := h₁.2.1; omega)).mono hsub
-  exact mem_filter.2 ⟨hH.lca_mem hn, h₁.2.1.trans (card_le_card (hsub.trans (subset_lca _ _)))⟩
 
 /-- **Equation (S5).** By Lemmas 1 and 3, each class of matching SQs is mapped from left to exactly
 one node of `T`: `q(S, G)` is the sum over the nodes `P` of `T` of the number of classes
@@ -737,7 +652,7 @@ private theorem card_classes_eq_sum (hG : G.IsTagged) (P : Finset (Finset X)) :
     simp only [mem_image, mem_filter, mem_univ, true_and, mem_biUnion, Prod.mk.injEq]
     constructor
     · rintro ⟨Q, hQ, rfl, rfl⟩
-      exact ⟨G.anchorLCA Q, anchorLCA_mem_internal hG hQ.1.1, G.species Q, ⟨Q, hQ, rfl⟩, rfl, rfl⟩
+      exact ⟨G.anchorLCA Q, (spec_anchorLCA hG hQ.1).1, G.species Q, ⟨Q, hQ, rfl⟩, rfl, rfl⟩
     · rintro ⟨w', -, a', ⟨Q, hQ, rfl⟩, rfl, rfl⟩
       exact ⟨Q, by rw [hQ.2.1]; exact hQ, rfl, hQ.2.1⟩
   rw [heq, card_biUnion]
@@ -759,7 +674,7 @@ private theorem card_eq_mul_spec (hG : G.IsTagged) (P : Finset (Finset X))
   by_cases hs : G.spec w
   · simp [hs]
   · have : univ.filter (G.MapsLeft w P) = ∅ :=
-      filter_eq_empty_iff.2 fun Q _ hQ => hs (hQ.2.1 ▸ spec_anchorLCA hG hQ.1)
+      filter_eq_empty_iff.2 fun Q _ hQ => hs (hQ.2.1 ▸ (spec_anchorLCA hG hQ.1).2)
     simp [this]
 
 end GeneTree
