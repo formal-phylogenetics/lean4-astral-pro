@@ -26,6 +26,7 @@ open Finset Phylogenetics
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
+omit [Fintype X] in
 /-- `w_pro` is symmetric in its first two parts. -/
 theorem root_wPro_comm {k : ℕ} (𝒢 : Fin k → GeneTree X) (A B C : Finset X) :
     wPro 𝒢 A B C = wPro 𝒢 B A C := by

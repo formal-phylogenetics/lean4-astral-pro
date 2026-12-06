@@ -564,6 +564,7 @@ end Tree
 
 variable {G : GeneTree X}
 
+omit [Fintype X] in
 /-- **Step 3 of the proof of Lemma 2, balanced quartets.** Two genes `a, b` below the left child of
 `w` and two genes `c, d` below its right child, in four species, with `α(a), α(b)` in one part of
 `P` and every part of `P` meeting the four species, form a quartet `Q →^w P`: its anchors are the
@@ -653,6 +654,7 @@ private theorem lemma2_mapsLeft_balanced (hG : G.IsTagged) {w : Finset (Fin G.m)
     rcases hgQ with rfl | rfl | rfl | rfl
     exacts [haB, hbB, absurd hgu hcu, absurd hgu hdu]
 
+omit [Fintype X] in
 /-- **Step 3 of the proof of Lemma 2, unbalanced quartets.** Two genes `a, b` below one child `C₁`
 of `w`, a gene `c` below the other child `C₂`, and a gene `d` outside `w` whose least common
 ancestor with `w` is a speciation, in four species, with `α(a), α(b)` in one part of `P` and every
@@ -752,6 +754,7 @@ private theorem lemma2_mapsLeft_unbalanced (hG : G.IsTagged) {w : Finset (Fin G.
     rcases hgQ with rfl | rfl | rfl | rfl
     exacts [haB, hbB, absurd hgu hcu, absurd hgu hdu]
 
+omit [Fintype X] in
 /-- **Step 2 of the proof of Lemma 2.** A quartet `Q →^w P` is `{a, b, c, d}` with `α(a), α(b)` in
 one part of `P`, and is either balanced, with `a, b` below the left child of `w` and `c, d` below
 its right child, or unbalanced, with `a, b` below one child of `w`, `c` below the other, and `d`

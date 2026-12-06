@@ -1010,6 +1010,7 @@ theorem root_plScore_reroot (hG : G.IsTagged) {C : Finset (Fin G.m)} (hC : C ∈
   · rintro ⟨hs, ha⟩
     exact ⟨hs, (root_anchorLCA_reroot_iff hG hC hCu hpath h₁ h₂ hs).2 ha⟩
 
+omit [Fintype X] in
 /-- **Claim 1, the supplement's form** (`claim1:general`). If every internal node strictly above the cluster
 `C` is a speciation (the upper end of the branch above `C` and the path from it to the root),
 rerooting `G` on the branch above `C` gives a tagged tree with the same per-locus score with respect
@@ -1019,10 +1020,12 @@ theorem claim1_general (hG : G.IsTagged) {C : Finset (Fin G.m)} (hC : C ∈ G.cl
     (G.reroot C).IsTagged ∧ ∀ T : Finset (Finset X), (G.reroot C).plScore T = G.plScore T :=
   ⟨root_isTagged_reroot hG hC hCu hpath, root_plScore_reroot hG hC hCu hpath⟩
 
+omit [Fintype X] in
 /-- **Claim 1** (`claim1`). If all the nodes on the path between the root and the node `U` are tagged
 as speciations, rerooting `G` on any branch of that path, the branch above a cluster `C` with
-`U ⊆ C ≠ S`, gives a tagged tree with the same per-locus score with respect to every species tree. -/
-theorem claim1 (hG : G.IsTagged) {U C : Finset (Fin G.m)} (hU : U ∈ G.clusters)
+`U ⊆ C ≠ S`, gives a tagged tree with the same per-locus score with respect to every species tree.
+The proof does not use that `U` is a node: it holds for every set `U` of genes. -/
+theorem claim1 (hG : G.IsTagged) {U C : Finset (Fin G.m)}
     (hpath : ∀ V ∈ G.internal, U ⊆ V → G.spec V = true) (hC : C ∈ G.clusters) (hUC : U ⊆ C)
     (hCu : C ≠ univ) :
     (G.reroot C).IsTagged ∧ ∀ T : Finset (Finset X), (G.reroot C).plScore T = G.plScore T :=

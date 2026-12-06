@@ -23,8 +23,7 @@ open Finset
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-set_option linter.unusedSectionVars false
-
+omit [DecidableEq X] in
 theorem isHierarchy_iff (H : Finset (Finset X)) :
     AstralProChallenge.IsHierarchy H ↔ Phylogenetics.IsHierarchy H := Iff.rfl
 
@@ -56,12 +55,14 @@ theorem vertices_eq (T : Finset (Finset X)) :
   simp only [AstralProChallenge.vertices, Astral.vertices, mem_filter, mem_univ, true_and,
     isVertexPartition_iff]
 
+omit [Fintype X] in
 theorem orderings_eq (P : Finset (Finset X)) :
     AstralProChallenge.orderings P = Astral.orderings P := rfl
 
 theorem bipartition_eq (A : Finset X) : AstralProChallenge.bipartition A = Astral.bipartition A :=
   rfl
 
+omit [Fintype X] in
 theorem sides_eq (𝒳 : Finset (Finset (Finset X))) :
     AstralProChallenge.sides 𝒳 = Astral.sides 𝒳 := rfl
 
@@ -70,34 +71,45 @@ theorem allBipartitions_eq :
 
 /-! ### Gene trees and the score -/
 
+omit [Fintype X] in
 theorem isTagged_iff (G : GeneTree X) : G.IsTagged ↔ AstralProChallenge.GeneTree.IsTagged G :=
   ⟨fun h => ⟨h.1, h.2, h.3⟩, fun h => ⟨h.1, h.2, h.3⟩⟩
 
+omit [Fintype X] in
 theorem isSQ_iff (G : GeneTree X) (Q : Finset (Fin G.m)) :
     G.IsSQ Q ↔ AstralProChallenge.GeneTree.IsSQ G Q := Iff.rfl
 
+omit [Fintype X] in
 theorem sqs_eq (G : GeneTree X) : G.sqs = AstralProChallenge.GeneTree.sqs G := rfl
 
+omit [Fintype X] [DecidableEq X] in
 theorem anchorLCA_eq (G : GeneTree X) (Q : Finset (Fin G.m)) :
     G.anchorLCA Q = AstralProChallenge.GeneTree.anchorLCA G Q := rfl
 
+omit [Fintype X] in
 theorem species_eq (G : GeneTree X) (A : Finset (Fin G.m)) :
     G.species A = AstralProChallenge.GeneTree.species G A := rfl
 
+omit [Fintype X] in
 theorem equivalent_iff (G : GeneTree X) (Q₁ Q₂ : Finset (Fin G.m)) :
     G.Equivalent Q₁ Q₂ ↔ AstralProChallenge.GeneTree.Equivalent G Q₁ Q₂ := Iff.rfl
 
+omit [Fintype X] in
 theorem speciesClusters_eq (G : GeneTree X) (Q : Finset (Fin G.m)) :
     G.speciesClusters Q = AstralProChallenge.GeneTree.speciesClusters G Q := rfl
 
+omit [Fintype X] in
 theorem matches_iff (G : GeneTree X) (T : Finset (Finset X)) (Q : Finset (Fin G.m)) :
     G.Matches T Q ↔ AstralProChallenge.GeneTree.Matches G T Q := Iff.rfl
 
+omit [Fintype X] [DecidableEq X] in
 theorem internal_eq (G : GeneTree X) : G.internal = AstralProChallenge.GeneTree.internal G := rfl
 
+omit [Fintype X] in
 theorem plScore_gene_eq (G : GeneTree X) (T : Finset (Finset X)) :
     G.plScore T = AstralProChallenge.GeneTree.plScore G T := rfl
 
+omit [Fintype X] in
 theorem plScore_eq {k : ℕ} (𝒢 : Fin k → GeneTree X) (T : Finset (Finset X)) :
     plScore 𝒢 T = AstralProChallenge.plScore 𝒢 T := rfl
 
@@ -105,15 +117,19 @@ theorem isMLQSTOptimal_iff {k : ℕ} (𝒢 : Fin k → GeneTree X) (T : Finset (
     IsMLQSTOptimal 𝒢 T ↔ AstralProChallenge.IsMLQSTOptimal 𝒢 T :=
   ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.1, h.2⟩⟩
 
+omit [Fintype X] in
 theorem wPro_eq {k : ℕ} (𝒢 : Fin k → GeneTree X) (P₁ P₂ P₃ : Finset X) :
     wPro 𝒢 P₁ P₂ P₃ = AstralProChallenge.wPro 𝒢 P₁ P₂ P₃ := rfl
 
+omit [Fintype X] in
 theorem wProNode_eq {k : ℕ} (𝒢 : Fin k → GeneTree X) (P : Finset (Finset X)) :
     wProNode 𝒢 P = AstralProChallenge.wProNode 𝒢 P := rfl
 
+omit [Fintype X] [DecidableEq X] in
 theorem postBefore_iff (G : GeneTree X) (U V : Finset (Fin G.m)) :
     G.PostBefore U V ↔ AstralProChallenge.GeneTree.PostBefore G U V := Iff.rfl
 
+omit [Fintype X] in
 theorem mapsLeft_iff (G : GeneTree X) (w : Finset (Fin G.m)) (P : Finset (Finset X))
     (Q : Finset (Fin G.m)) : G.MapsLeft w P Q ↔ AstralProChallenge.GeneTree.MapsLeft G w P Q :=
   Iff.rfl
@@ -126,11 +142,13 @@ theorem isTripartition_iff (P₁ P₂ P₃ : Finset X) :
     AstralProChallenge.IsTripartition P₁ P₂ P₃ ↔ IsTripartition P₁ P₂ P₃ :=
   ⟨fun h => ⟨h.1, h.2, h.3, h.4, h.5, h.6, h.7⟩, fun h => ⟨h.1, h.2, h.3, h.4, h.5, h.6, h.7⟩⟩
 
+omit [Fintype X] in
 theorem qiProNode_eq (G : GeneTree X) (P₁ P₂ P₃ : Finset X) (w : Finset (Fin G.m)) :
     G.qiProNode P₁ P₂ P₃ w = AstralProChallenge.GeneTree.qiProNode G P₁ P₂ P₃ w := rfl
 
 /-! ### The dynamic program -/
 
+omit [Fintype X] in
 theorem astralSplits_eq (𝒞 : Finset (Finset X)) (C : Finset X) :
     AstralProChallenge.astralSplits 𝒞 C = Phylogenetics.astralSplits 𝒞 C := rfl
 
@@ -173,6 +191,7 @@ theorem proReturns_iff {k : ℕ} (𝒢 : Fin k → GeneTree X) (𝒳 : Finset (F
 
 /-! ### Rerooting -/
 
+omit [Fintype X] [DecidableEq X] in
 theorem reroot_eq (G : GeneTree X) (C : Finset (Fin G.m)) :
     AstralProChallenge.GeneTree.reroot G C = G.reroot C := rfl
 

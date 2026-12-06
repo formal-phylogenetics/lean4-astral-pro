@@ -80,7 +80,7 @@ theorem quartets_locusAncestor {G : GeneTree X} (hG : G.IsTagged) {Λ : Type*}
         rw [hL.spec_child P hPint hs V hch]
         exact ihP
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **Proposition 2** (`prop2`). In a correctly rooted and tagged tree, with the loci of its nodes,
 the genes of an SQ `Q` below its anchor LCA `w` (three of them when `Q ◁ G`, four when `Q ⊥ G`) are
 all in loci that descend from the locus of `w`: at the time of the speciation `w`, they share the

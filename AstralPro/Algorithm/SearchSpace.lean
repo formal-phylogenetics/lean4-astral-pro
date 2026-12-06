@@ -440,11 +440,11 @@ theorem card_sampleFull_le (hG : G.IsTagged) : #(G.sampleFull univ) ≤ #G.dups 
   exact h.trans (Nat.add_le_add_right this 1)
 
 omit [Fintype X] in
-/-- A tree with no duplication and one gene in each species: `F` is the tree itself. -/
-theorem sampleFull_of_dups_eq_empty (hG : G.IsTagged) (hd : G.dups = ∅)
-    (hb : Function.Bijective G.label) :
+/-- A tree whose genes are in distinct species, such as a tree with no duplication and one gene in
+each species: `F` is the tree itself. -/
+theorem sampleFull_of_injective (hG : G.IsTagged) (hb : Function.Injective G.label) :
     G.sampleFull univ = {G.clusters.image G.species} := by
-  have h1 : #(G.species univ) = #(univ : Finset (Fin G.m)) := card_image_of_injective _ hb.1
+  have h1 : #(G.species univ) = #(univ : Finset (Fin G.m)) := card_image_of_injective _ hb
   rw [sampleFull.eq_1, ite_eq_left h1, speciesClusters,
     filter_true_of_mem fun C hC => by simpa using hG.binary.1.2.2.1 C hC]
   simp only [inter_univ]

@@ -30,6 +30,7 @@ open Finset MeasureTheory Filter Topology
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
+set_option linter.unusedSectionVars false in
 /-- **Proposition 1.** Equivalent SQs `Q₁`, `Q₂` of a tagged tree have the same rooted tree on
 species: `Ω(G|Q₁) ≅ Ω(G|Q₂)`. -/
 theorem prop1 {G : GeneTree X} (hG : G.IsTagged) {Q₁ Q₂ : Finset (Fin G.m)} (h₁ : G.IsSQ Q₁)
@@ -74,6 +75,7 @@ theorem theorem1_all_trees [Nonempty X] {k : ℕ} (𝒢 : Fin k → GeneTree X)
   exact AstralPro.theorem1_all_trees 𝒢 (fun i => (AstralPro.Bridge.isTagged_iff (𝒢 i)).2 (h𝒢 i))
     ((AstralPro.Bridge.isProOutput_iff _ _ _).1 hT) hT'
 
+set_option linter.unusedSectionVars false in
 /-- **Claim 1.** If all the nodes on the path between the root and the node `U` are tagged as
 speciations, rerooting `G` on any branch of that path gives a tagged tree with the same per-locus
 score with respect to every species tree. -/
@@ -81,7 +83,9 @@ theorem claim1 {G : GeneTree X} (hG : G.IsTagged) {U C : Finset (Fin G.m)} (hU :
     (hpath : ∀ V ∈ G.internal, U ⊆ V → G.spec V = true) (hC : C ∈ G.clusters) (hUC : U ⊆ C)
     (hCu : C ≠ univ) :
     (G.reroot C).IsTagged ∧ ∀ T : Finset (Finset X), (G.reroot C).plScore T = G.plScore T := by
-  obtain ⟨h₁, h₂⟩ := AstralPro.GeneTree.claim1 ((AstralPro.Bridge.isTagged_iff G).2 hG) hU hpath hC
+  -- the library's Claim 1 does not need `U` to be a node
+  have _ := hU
+  obtain ⟨h₁, h₂⟩ := AstralPro.GeneTree.claim1 ((AstralPro.Bridge.isTagged_iff G).2 hG) hpath hC
     hUC hCu
   exact ⟨(AstralPro.Bridge.isTagged_iff _).1 h₁, h₂⟩
 

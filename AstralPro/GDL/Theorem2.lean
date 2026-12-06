@@ -389,11 +389,8 @@ theorem theorem2_buildX (M : GDLModel X) {Ω : Type*} [MeasurableSpace Ω] {P : 
     have hG : 𝒢 i₀ = M.obs (M.quiet univ) := by
       change M.obs (H i₀ ω) = _
       rw [hi₀]
-    rw [hG, GeneTree.sampleFull_of_dups_eq_empty (M.prop3 hcond).1 ?_
-      M.thm2_bijective_label_quiet, M.thm2_image_species_quiet]
-    exact filter_eq_empty_iff.2 fun U hU h => by
-      rw [M.thm2_spec_quiet U hU] at h
-      exact Bool.noConfusion h
+    rw [hG, GeneTree.sampleFull_of_injective (M.prop3 hcond).1 M.thm2_bijective_label_quiet.1,
+      M.thm2_image_species_quiet]
   have hdraw : Astral.DrawsFrom (unroot M.σ.clusters) (buildX 𝒢 (𝒳₃ k ω) complete) := by
     intro A hA
     refine mem_union_right _ (mem_biUnion.2 ⟨i₀, mem_univ _, ?_⟩)

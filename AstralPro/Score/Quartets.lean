@@ -597,7 +597,7 @@ theorem quartets_exists_config (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : #Q
   · exact three R₂ R₁ (mem_childClusters.1 hR₂).1 hdisjR.symm
       (fun x hx => (hmemR x hx).symm) h3 h1
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **The anchors** (`mm:anchors`, "Notations and Definitions"). The subtree of a binary rooted tree
 spanned by a quartet `Q` has exactly two nodes of degree three, the anchors of `Q`. -/
 theorem card_anchors (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : #Q = 4) :
@@ -616,7 +616,7 @@ theorem card_anchors (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : #Q = 4) :
     have : a ∈ G.lcaOf {c, d} := h ▸ subset_lca _ _ (by simp)
     exact disjoint_left.1 (hG.binary.1.disjoint_of_mem_childClusters hW₁ hW₂ hne) ha (hP₂ this)
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **The two topologies** (`mm:topologies`, "Notations and Definitions"). Up to the names of its
 genes, the rooted tree `G|Q` that a binary rooted tree induces on a quartet `Q = {a, b, c, d}` is the
 unbalanced `(((a, b), c), d)`, when one anchor descends from the other (`Q ◁ G`), or the balanced
@@ -749,7 +749,7 @@ theorem quartets_lca_cross (hG : G.IsTagged) {Q : Finset (Fin G.m)} {a b c d : F
     · exact hdL (h hdC)
     · exact haC (h haL)
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **Definition 2, its second form** (`def2:equiv`). A quartet with topology `ab|cd` on `G` (some
 node of `G` holds exactly `a, b`, or exactly `c, d`, of the quartet) is an SQ exactly when its genes
 are in four different species and the least common ancestor of either `a` or `b` with either `c` or
@@ -1015,7 +1015,7 @@ theorem quartets_geneSides_eq {Q : Finset (Fin G.m)} (hQ : Set.InjOn G.label Q) 
     · exact Or.inl ⟨C, ⟨hC, hne, fun h => hs ((key₁ C).2 h)⟩, rfl⟩
     · exact Or.inr ⟨C, ⟨hC, hne, fun h => ht ((key₁ C).2 h)⟩, key₂ C⟩
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **Proposition 1** (`prop1`). Equivalent SQs `Q₁`, `Q₂` of a tagged tree have the same tree on
 species: `Ω(G|Q₁)` and `Ω(G|Q₂)` are isomorphic. -/
 theorem prop1 (hG : G.IsTagged) {Q₁ Q₂ : Finset (Fin G.m)} (h₁ : G.IsSQ Q₁) (h₂ : G.IsSQ Q₂)
@@ -1033,7 +1033,7 @@ theorem prop1 (hG : G.IsTagged) {Q₁ Q₂ : Finset (Fin G.m)} (h₁ : G.IsSQ Q�
       (quartets_balanced hG hW hW₁ hW₂ hne hab' ha' hb' hcd' hc' hd').2.2.2.2.2.1]
     simp only [image_insert, image_singleton, species, la, lb, lc, ld]
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **Proposition 1, unrooted** (`prop1:unrooted`). Equivalent SQs have the same unrooted topology on
 species, so one matches a species tree exactly when the other does. -/
 theorem geneSides_eq_of_equivalent (hG : G.IsTagged) {Q₁ Q₂ : Finset (Fin G.m)} (h₁ : G.IsSQ Q₁)
@@ -1092,7 +1092,7 @@ theorem quartets_postBefore_iff (hG : G.IsTagged) {W W₁ W₂ u v : Finset (Fin
     simp only [GeneTree.right, mem_sdiff, hl]
     exact ⟨(mem_childClusters.1 hW₂).2.1.subset (hv hz), disjoint_right.1 hdisj (hv hz)⟩
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **Lemma 1** (`lemma1`). If `Q₁ ≡ Q₂` and `Q₁ →^w P` then `Q₂ →^w P`. -/
 theorem lemma1 (hG : G.IsTagged) {Q₁ Q₂ w : Finset (Fin G.m)} {P : Finset (Finset X)}
     (h₂ : G.IsSQ Q₂) (h : G.Equivalent Q₁ Q₂) (h₁ : G.MapsLeft w P Q₁) : G.MapsLeft w P Q₂ := by
@@ -1164,7 +1164,7 @@ theorem lemma1 (hG : G.IsTagged) {Q₁ Q₂ w : Finset (Fin G.m)} {P : Finset (F
         rw [inter_comm, hP₂Q] at hsub
         simpa [species, image_insert, lc, ld] using hsub
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **The note after Definition 5** (`def5:missing`). A gene tree with no gene in the species `x`
 contributes no quartet with `x`: every equivalence class that its score counts avoids `x`. -/
 theorem not_mem_of_mem_classes (T : Finset (Finset X)) {x : X} (hx : ∀ g, G.label g ≠ x)

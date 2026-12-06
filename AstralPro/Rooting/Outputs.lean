@@ -27,6 +27,7 @@ open Finset Phylogenetics
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
+omit [Fintype X] in
 /-- **The classes stay the same** (`claim1:classes`, the supplement's sketch of Claim 1). If every
 internal node strictly above the cluster `C` is a speciation, the rerooted tree has the same SQs, and
 two SQs are equivalent in it exactly when they are equivalent in `G`. -/

@@ -120,6 +120,7 @@ private theorem claim2_isSQ (hG : G.IsTagged) (hS : G.OnlySpeciations) {Q : Fins
 
 end GeneTree
 
+omit [Fintype X] in
 /-- **The objective with only speciations** (`claim2:quartets`, Claim 2). On a gene tree with only
 speciation nodes, the per-locus score of `T` is the number of quartets of genes whose tree on species
 matches `T`: the quartet score with missing species, whatever the rooting. -/
@@ -376,6 +377,7 @@ theorem plScore_eq_score {k : ℕ} (𝒢 : Fin k → GeneTree X) (h𝒢 : ∀ i,
 
 /-! ### The two recursions -/
 
+omit [Fintype X] in
 /-- `w_pro` is symmetric in its first two parts. -/
 private theorem claim2_wPro_comm {k : ℕ} (𝒢 : Fin k → GeneTree X) (A B C : Finset X) :
     wPro 𝒢 A B C = wPro 𝒢 B A C := by
@@ -383,6 +385,7 @@ private theorem claim2_wPro_comm {k : ℕ} (𝒢 : Fin k → GeneTree X) (A B C 
   simp at h
   exact h.symm
 
+omit [Fintype X] in
 /-- `w_pro` is symmetric in its last two parts. -/
 private theorem claim2_wPro_comm₂₃ {k : ℕ} (𝒢 : Fin k → GeneTree X) (A B C : Finset X) :
     wPro 𝒢 A B C = wPro 𝒢 A C B := by

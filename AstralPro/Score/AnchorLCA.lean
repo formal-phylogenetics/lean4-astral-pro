@@ -23,7 +23,7 @@ namespace GeneTree
 
 variable {G : GeneTree X}
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **The anchor LCA is the LCA of three or four genes** (`prop1:anchorLCA`, the supplement's proof
 of Proposition 1). The anchor LCA of a quartet is the least common ancestor of the genes of `Q` below
 it: three of them when `Q ◁ G`, all four when `Q ⊥ G`. -/
@@ -54,7 +54,7 @@ theorem anchorLCA_eq_lcaOf (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : #Q = 4
     rw [← h3]
     exact lca_mono _ (by simp [insert_subset_iff])
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- **The anchor LCA of an SQ is a speciation** (`fig7:w-spec`, Figure 7 and the supplement's proof
 of Proposition 1). -/
 theorem spec_anchorLCA (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : G.IsSQ Q) :

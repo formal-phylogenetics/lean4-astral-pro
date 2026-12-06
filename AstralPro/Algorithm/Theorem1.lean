@@ -39,6 +39,7 @@ def ProReturns {k : ℕ} (𝒢 : Fin k → GeneTree X) (𝒳 : Finset (Finset (F
 
 /-! ### The weights `w_pro` on a rooted tree -/
 
+omit [Fintype X] in
 /-- `w_pro` is symmetric in its first two parts. -/
 private theorem dp_wPro_comm {k : ℕ} (𝒢 : Fin k → GeneTree X) (A B C : Finset X) :
     wPro 𝒢 A B C = wPro 𝒢 B A C := by

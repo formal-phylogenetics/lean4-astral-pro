@@ -129,6 +129,7 @@ private theorem lca_inter_anchor (hG : G.IsTagged) {Q U : Finset (Fin G.m)}
     (mem_childClusters.1 hD).2.1.subset (mem_inter.1 hy).1⟩))
   exact disjoint_left.1 (hH.disjoint_of_mem_childClusters hD hC hDC) (mem_inter.1 hy).1 hyC
 
+omit [Fintype X] in
 /-- The two anchors of a quartet are ordered by the postorder: one of them comes first. -/
 private theorem exists_first (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : #Q = 4) :
     ∃ u ∈ G.anchors Q, ∀ v ∈ G.anchors Q, v ≠ u → G.PostBefore u v := by
@@ -204,6 +205,7 @@ private theorem first_unique (hG : G.IsTagged) {Q u u' : Finset (Fin G.m)}
     (card_pos.1 (by have := (isAnchor_of_mem hu').2.1; omega)) (hfu u' hu' (Ne.symm h))
     (hfu' u hu h)
 
+omit [Fintype X] in
 /-- The genes of `Q` below the anchor that comes first in the postorder are a cherry `{a, b}` of the
 topology of `Q`: two genes. -/
 private theorem card_inter_first (hG : G.IsTagged) {Q u : Finset (Fin G.m)} (hQ : #Q = 4)
@@ -594,6 +596,7 @@ theorem matches_of_mapsLeft (hG : G.IsTagged) {T : Finset (Finset X)} (hT : IsBi
 
 /-! ### The classes of SQs, by node of the species tree and by anchor LCA -/
 
+omit [Fintype X] in
 /-- The anchor LCA of a quartet is the least common ancestor of three of its genes. -/
 private theorem exists_three_lca (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : #Q = 4) :
     ∃ T ⊆ Q, #T = 3 ∧ G.lcaOf T = G.anchorLCA Q := by
@@ -665,6 +668,7 @@ private theorem exists_three_lca (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : 
       rw [hlca₂] at this
       exact this
 
+omit [Fintype X] in
 /-- The anchor LCA of an SQ is a speciation: it is the least common ancestor of three of its genes
 (the proof of Proposition 1). -/
 private theorem spec_anchorLCA (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : G.IsSQ Q) :
@@ -673,6 +677,7 @@ private theorem spec_anchorLCA (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : G.
   rw [← hT]
   exact hQ.2.2 T hTQ hT3
 
+omit [Fintype X] in
 /-- The anchor LCA of a quartet is an internal node. -/
 private theorem anchorLCA_mem_internal (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : #Q = 4) :
     G.anchorLCA Q ∈ G.internal := by
@@ -793,7 +798,7 @@ private theorem qiPro_perm (P : Fin 3 → Finset X) (σ : Equiv.Perm (Fin 3))
   rcases hσ with rfl | rfl | rfl | rfl | rfl | rfl <;>
     simp [Equiv.swap_apply_of_ne_of_ne] <;> ring
 
-set_option linter.unusedSectionVars false in
+omit [Fintype X] in
 /-- `w_pro` does not depend on the numbering of the parts of the tripartition. -/
 theorem wPro_perm {k : ℕ} (𝒢 : Fin k → GeneTree X) (P : Fin 3 → Finset X)
     (σ : Equiv.Perm (Fin 3)) :
@@ -801,6 +806,7 @@ theorem wPro_perm {k : ℕ} (𝒢 : Fin k → GeneTree X) (P : Fin 3 → Finset 
   unfold wPro GeneTree.qiProNode
   simp only [qiPro_perm]
 
+omit [Fintype X] in
 /-- On a node with three parts, `w_pro` of the node is `w_pro` of any numbering of its parts. -/
 theorem wProNode_eq {k : ℕ} (𝒢 : Fin k → GeneTree X) {P₁ P₂ P₃ : Finset X} (h₁₂ : P₁ ≠ P₂)
     (h₁₃ : P₁ ≠ P₃) (h₂₃ : P₂ ≠ P₃) : wProNode 𝒢 {P₁, P₂, P₃} = wPro 𝒢 P₁ P₂ P₃ := by

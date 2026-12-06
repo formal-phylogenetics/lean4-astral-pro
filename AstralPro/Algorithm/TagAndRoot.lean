@@ -207,12 +207,14 @@ theorem root_two_mul_sum_card_le {H : Finset (Finset L)} (hH : IsBinaryHierarchy
       have := (hH.1.2.2.1 A hA).card_pos
       nlinarith
 
+omit [Fintype X] in
 /-- **`TAG` counts the events** (`alg1:score`). The score of the root is the sum, over the nodes, of
 what each adds. -/
 theorem tagScore_univ (H : Finset (Finset L)) (hH : IsBinaryHierarchy H) (α : L → X) :
     tagScore H α univ = ∑ U ∈ H, tagCost H α U := by
   rw [root_tagScore_eq hH.1 α hH.1.1, filter_true_of_mem fun U _ => subset_univ U]
 
+omit [Fintype X] in
 /-- **The three scenarios** (`alg1:cost`). At a node with children `A`, `B`, what `TAG` adds is `0`
 for a speciation, and for a duplication one duplication plus the losses: none when `α(A) = α(B)`, one
 when one of `α(A)`, `α(B)` strictly contains the other, two otherwise. -/
@@ -265,6 +267,7 @@ theorem tagCost_eq {H : Finset (Finset L)} (hH : IsBinaryHierarchy H) (α : L �
         · exact hsub (Or.inr h.subset)
         · exact hsub (Or.inl h.subset)
 
+omit [Fintype X] in
 /-- **The tags of Algorithm 1** (`alg1:tags`). They satisfy Definition 1, and a node is tagged as a
 duplication only when no tagging satisfying Definition 1 can tag it as a speciation. -/
 theorem tagSpec_iff {H : Finset (Finset L)} (hH : IsBinaryHierarchy H) (α : L → X) {U A B : Finset L}
@@ -345,6 +348,7 @@ theorem tagAndRoot_operations_le (T : Finset (Finset L)) (hT : IsBinaryTree T) :
   rw [hk'] at hsum
   nlinarith
 
+omit [Fintype X] in
 /-- **Rooting along speciations** (`claim1:duploss`, the supplement's sketch of Claim 1). Rerooting a
 binary rooted tree on the branch above a cluster `C` when every node strictly above `C` is tagged as
 a speciation by Algorithm 1 keeps the number of duplications and losses; so a rooting that minimizes
