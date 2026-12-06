@@ -423,6 +423,7 @@ theorem search_card_internal_lt (hG : G.IsTagged) : #G.internal + 1 ≤ G.m := b
   unfold internal
   omega
 
+omit [Fintype X] in
 /-- **`SampleFull` terminates on tagged trees** and its trees are single-copy: every tree of `F` is the
 tree on species of a set of genes in distinct species. -/
 theorem sampleFull_spec (hG : G.IsTagged) {A : Finset (Fin G.m)} (hA : A.Nonempty)
@@ -454,6 +455,7 @@ namespace GeneTree
 
 variable {G : GeneTree X}
 
+omit [Fintype X] in
 /-- **The sample of each gene tree** (`alg2:I`, "Search Space": "per each gene, `2^C` (default:
 `C = 4`) single-copy trees are sampled from `F`, creating a multiset `I`"). Whatever the random
 choices, the multiset part of `SampleFull(G, A, c)` has `2^c` trees, each of them in the set part
@@ -462,7 +464,38 @@ theorem sampleFullMulti_spec (hG : G.IsTagged) (pick : Finset (Fin G.m) → Bool
     {A : Finset (Fin G.m)} (hA : A.Nonempty) (c : ℕ) :
     Multiset.card (G.sampleFullMulti pick A c) = 2 ^ c ∧
       ∀ t ∈ G.sampleFullMulti pick A c, t ∈ G.sampleFull A := by
-  sorry
+  induction hn : #A using Nat.strong_induction_on generalizing A c with
+  | _ n ih =>
+    rw [sampleFullMulti.eq_1, sampleFull.eq_1]
+    by_cases h1 : #(G.species A) = #A
+    · simp only [h1, ite_true, Multiset.card_replicate, mem_singleton, true_and]
+      exact fun t ht => Multiset.eq_of_mem_replicate ht
+    -- `A_l` and `A_r` are nonempty and smaller than `A`
+    obtain ⟨a, -, p, hp⟩ := exists_highestDup_of_card_ne hG h1
+    obtain ⟨⟨b, hbA, hbl, hbp⟩, ⟨d, hdA, hdr, hdp⟩⟩ := parts_of_highestDup hG hp
+    have hl : #(G.leftPart A) < #A := card_lt_card
+      ⟨filter_subset _ _, fun h => notMem_leftPart_of hdp hdr (h hdA)⟩
+    have hr : #(G.rightPart A) < #A := card_lt_card
+      ⟨filter_subset _ _, fun h => notMem_rightPart_of hbp hbl (h hbA)⟩
+    have hlne : (G.leftPart A).Nonempty := ⟨b, mem_leftPart_of hbA hbp hbl⟩
+    have hrne : (G.rightPart A).Nonempty := ⟨d, mem_rightPart_of hdA hdp hdr⟩
+    have ihl := fun c' => ih _ (hn ▸ hl) hlne c' rfl
+    have ihr := fun c' => ih _ (hn ▸ hr) hrne c' rfl
+    simp only [h1, ite_false, hl, hr, and_self, ite_true]
+    rcases Nat.eq_zero_or_pos c with rfl | hc
+    · -- `c = 0`: the multiset of one side, a single tree
+      by_cases hpick : pick A = true
+      · simp only [ite_true, hpick]
+        exact ⟨(ihl 0).1, fun t ht => mem_union_left _ ((ihl 0).2 t ht)⟩
+      · simp only [ite_true, hpick]
+        exact ⟨(ihr 0).1, fun t ht => mem_union_right _ ((ihr 0).2 t ht)⟩
+    · -- `c > 0`: both sides, `2^(c-1)` trees each
+      simp only [hc.ne', ite_false, Multiset.card_add, (ihl (c - 1)).1, (ihr (c - 1)).1,
+        Multiset.mem_add]
+      refine ⟨by rw [← two_mul, ← pow_succ', Nat.sub_add_cancel hc], fun t ht => ?_⟩
+      rcases ht with ht | ht
+      · exact mem_union_left _ ((ihl (c - 1)).2 t ht)
+      · exact mem_union_right _ ((ihr (c - 1)).2 t ht)
 
 end GeneTree
 
