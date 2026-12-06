@@ -166,14 +166,15 @@ theorem claim3 (hKT : External.ZhangEtAl2018.PartitionBound) {k : ℕ} (𝒢 : F
   exact mul_le_mul_of_nonneg_left hbound (Nat.cast_nonneg _)
 
 /-- **Claim 3 with Algorithm 2** (`claim3:poly`). With `X` built by Algorithm 2, of size
-`O(nN)` when ASTRAL-III's methods give `O(nN)` bipartitions, the running time is `O(D(nN)^1.73)`:
-polynomial in the number of species and of genes. -/
+`O(nN)` when ASTRAL-III's methods give `O(nN)` bipartitions, the running time is `O(D(nN)^1.73)`,
+and with `D ≤ N` (`card_speciationTripartitions_le`) polynomial in the number of species and of
+genes. -/
 theorem claim3_buildX (hKT : External.ZhangEtAl2018.PartitionBound) {k : ℕ}
     (𝒢 : Fin k → GeneTree X) (h𝒢 : ∀ i, (𝒢 i).IsTagged) (𝒳₃ : Finset (Finset (Finset X)))
     (h𝒳₃ : ∀ b ∈ 𝒳₃, Astral.IsBipartition b) (complete : Finset (Finset X) → Finset (Finset X))
     (hc : ∀ t, IsBinaryHierarchy (complete t)) :
     (proOperations 𝒢 (Astral.sides (buildX 𝒢 𝒳₃ complete)) : ℝ) ≤
-      (∑ i, (𝒢 i).m : ℕ) *
+      #(speciationTripartitions 𝒢) *
         ((2 * (#𝒳₃ + 2 * Fintype.card X * ∑ i, (𝒢 i).m) + 1 : ℕ) : ℝ) ^ (1.73 : ℝ) := by
   have h𝒳 : ∀ b ∈ buildX 𝒢 𝒳₃ complete, Astral.IsBipartition b := by
     intro b hb
@@ -185,11 +186,10 @@ theorem claim3_buildX (hKT : External.ZhangEtAl2018.PartitionBound) {k : ℕ}
       obtain ⟨-, hA₁, hA₂⟩ := mem_filter.1 hA
       exact ⟨A, hA₁, hA₂, rfl⟩
   have hX := card_buildX_le 𝒢 h𝒢 𝒳₃ complete hc
-  have hD := card_speciationTripartitions_le 𝒢 h𝒢
   calc (proOperations 𝒢 (Astral.sides (buildX 𝒢 𝒳₃ complete)) : ℝ)
       ≤ #(speciationTripartitions 𝒢) * ((2 * #(buildX 𝒢 𝒳₃ complete) + 1 : ℕ) : ℝ) ^ (1.73 : ℝ) :=
         claim3 hKT 𝒢 h𝒳
-    _ ≤ (∑ i, (𝒢 i).m : ℕ) *
+    _ ≤ #(speciationTripartitions 𝒢) *
         ((2 * (#𝒳₃ + 2 * Fintype.card X * ∑ i, (𝒢 i).m) + 1 : ℕ) : ℝ) ^ (1.73 : ℝ) := by
         gcongr
 

@@ -154,7 +154,7 @@ instance (Q U : Finset (Fin G.m)) : Decidable (G.IsAnchor Q U) := by
 def anchors (Q : Finset (Fin G.m)) : Finset (Finset (Fin G.m)) :=
   G.clusters.filter fun U => G.IsAnchor Q U
 
-/-- Definition 3: the anchor LCA `w_G(Q)`, the smallest cluster containing both anchors. -/
+/-- Definition 3: the anchor LCA `ψ_G(Q)`, the smallest cluster containing both anchors. -/
 def anchorLCA (Q : Finset (Fin G.m)) : Finset (Fin G.m) :=
   lca G.clusters ((G.anchors Q).sup id)
 
@@ -220,7 +220,8 @@ def plScore {k : ℕ} (𝒢 : Fin k → GeneTree X) (T : Finset (Finset X)) : �
   ∑ i, (𝒢 i).plScore T
 
 /-- Definition 6 (the MLQST problem): `T` is a binary tree with the largest per-locus quartet score
-among binary trees. -/
+among binary trees. The problem is read over binary trees, as the dynamic program returns them; an
+unrooted tree scores at most as much as each of its binary refinements. -/
 structure IsMLQSTOptimal {k : ℕ} (𝒢 : Fin k → GeneTree X) (T : Finset (Finset X)) : Prop where
   isBinaryTree : IsBinaryTree T
   le : ∀ T', IsBinaryTree T' → plScore 𝒢 T' ≤ plScore 𝒢 T
@@ -243,8 +244,8 @@ def GeneTree.qiProNode (G : GeneTree X) (P₁ P₂ P₃ : Finset X) (w : Finset 
 def wPro {k : ℕ} (𝒢 : Fin k → GeneTree X) (P₁ P₂ P₃ : Finset X) : ℝ :=
   ∑ i, ∑ w ∈ (𝒢 i).internal, (𝒢 i).qiProNode P₁ P₂ P₃ w * if (𝒢 i).spec w then 1 else 0
 
-/-- `w_pro` of a node of an unrooted tree, given by its set of parts: the average over the ways to
-number its parts. -/
+/-- `w_pro` of a node of an unrooted tree, given by its set of parts: on a node with three parts,
+the average over the six ways to number them. -/
 def wProNode {k : ℕ} (𝒢 : Fin k → GeneTree X) (P : Finset (Finset X)) : ℝ :=
   (∑ t ∈ orderings P, wPro 𝒢 t.1 t.2.1 t.2.2) / 6
 

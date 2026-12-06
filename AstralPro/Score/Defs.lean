@@ -75,7 +75,7 @@ instance (Q U : Finset (Fin G.m)) : Decidable (G.IsAnchor Q U) := by
 def anchors (Q : Finset (Fin G.m)) : Finset (Finset (Fin G.m)) :=
   G.clusters.filter fun U => G.IsAnchor Q U
 
-/-- **Definition 3** (`def3`, quartet anchor LCA). `w_G(Q)`: the least common ancestor of the two
+/-- **Definition 3** (`def3`, quartet anchor LCA). `ψ_G(Q)`: the least common ancestor of the two
 anchors of `Q`, the smallest cluster containing both. -/
 def anchorLCA (Q : Finset (Fin G.m)) : Finset (Fin G.m) :=
   lca G.clusters ((G.anchors Q).sup id)
@@ -99,7 +99,7 @@ def IsSQ (Q : Finset (Fin G.m)) : Prop :=
 instance (Q : Finset (Fin G.m)) : Decidable (G.IsSQ Q) := by
   unfold IsSQ; infer_instance
 
-/-- `Σ_G`: the speciation-driven quartets of `G` (written `R_G` in Definitions 2 and 5). -/
+/-- `Σ_G`: the speciation-driven quartets of `G`. -/
 def sqs : Finset (Finset (Fin G.m)) :=
   (univ.powersetCard 4).filter G.IsSQ
 
@@ -238,9 +238,9 @@ for the tripartition `P = (P₁|P₂|P₃)`. -/
 noncomputable def wPro {k : ℕ} (𝒢 : Fin k → GeneTree X) (P₁ P₂ P₃ : Finset X) : ℝ :=
   ∑ i, ∑ w ∈ (𝒢 i).internal, (𝒢 i).qiProNode P₁ P₂ P₃ w * if (𝒢 i).spec w then 1 else 0
 
-/-- `w_pro` of a node of an unrooted tree, given by its set of parts: the average of `w_pro` over the
-ways to number its parts. `w_pro` does not depend on the numbering (`wPro_perm`), so on a
-tripartition it is `w_pro(P₁|P₂|P₃)` for any numbering. -/
+/-- `w_pro` of a node of an unrooted tree, given by its set of parts: on a node with three parts, the
+average of `w_pro` over the six ways to number them. `w_pro` does not depend on the numbering
+(`wPro_perm`), so on a tripartition it is `w_pro(P₁|P₂|P₃)` for any numbering. -/
 noncomputable def wProNode {k : ℕ} (𝒢 : Fin k → GeneTree X) (P : Finset (Finset X)) : ℝ :=
   (∑ t ∈ Astral.orderings P, wPro 𝒢 t.1 t.2.1 t.2.2) / 6
 

@@ -231,7 +231,7 @@ private theorem hard_score_eq {n : ℕ} {ts : List (List (List ℕ))}
     rw [List.getElem_map] at h
     exact ⟨(hts _ hmem).1, (hts _ hmem).2, h⟩
   have hG := fun i => hard_of_encodes (hi i).1 (hi i).2.1.isUnrootedTree (hi i).2.2
-  rw [plScore_eq_score 𝒢 (fun i => (h𝒢 i).1) (fun i => (hG i).1) (fun i => (hG i).2.1) hT]
+  rw [plScore_eq_score 𝒢 (fun i => (h𝒢 i).1) (fun i => (hG i).1) (fun i => (hG i).2.1.2) hT]
   have : (fun i => (𝒢 i).speciesTree) =
       geneTreesOf ((n, ts, k) : MQSSTInstance) ∘ finCongr hlen := by
     funext i

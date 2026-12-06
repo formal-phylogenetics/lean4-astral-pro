@@ -109,7 +109,7 @@ private theorem thm2_plScore_lt_quiet (M : GDLModel X) {T : Finset (Finset X)} (
       Astral.score (fun _ : Fin 1 => unroot M.σ.clusters) T' := by
     intro T' hT'
     have h := plScore_eq_score (fun _ : Fin 1 => M.obs (M.quiet univ)) (fun _ => hG) (fun _ => hS)
-      (fun _ => hb) hT'
+      (fun _ => hb.2) hT'
     simp only [plScore, univ_unique, sum_singleton, hst] at h
     exact h
   -- each quartet tree of the species tree has weight `1`, its alternatives weight `0`

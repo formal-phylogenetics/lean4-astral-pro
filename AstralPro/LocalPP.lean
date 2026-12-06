@@ -22,14 +22,14 @@ open Finset Phylogenetics
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-/-- `|{w_G(Q) : α_G(Q) = ab|cd, Q ∈ Σ_G}|`: the anchor LCAs of the SQs of `G` on the species
+/-- `|{ψ_G(Q) : α_G(Q) = ab|cd, Q ∈ Σ_G}|`: the anchor LCAs of the SQs of `G` on the species
 `a, b, c, d` with the topology `ab|cd`. -/
 def GeneTree.anchorCount (G : GeneTree X) (a b c d : X) : ℕ :=
   #((G.sqs.filter fun Q => G.species Q = {a, b, c, d} ∧
     ∃ C ∈ G.clusters, G.species (C ∩ Q) = {a, b} ∨ G.species (C ∩ Q) = {c, d}).image G.anchorLCA)
 
 /-- The quartet count of the topology `(A ∪ B)|(C ∪ D)` around a branch with quadripartition
-`A|B|C|D`: `Σ_G Σ_{a ∈ A, b ∈ B, c ∈ C, d ∈ D} |{w_G(Q) : α_G(Q) = ab|cd, Q ∈ Σ_G}| / (|A||B||C||D|)`.
+`A|B|C|D`: `Σ_G Σ_{a ∈ A, b ∈ B, c ∈ C, d ∈ D} |{ψ_G(Q) : α_G(Q) = ab|cd, Q ∈ Σ_G}| / (|A||B||C||D|)`.
 -/
 def quartetCountAround {k : ℕ} (𝒢 : Fin k → GeneTree X) (A B C D : Finset X) : ℝ :=
   (∑ i, ∑ a ∈ A, ∑ b ∈ B, ∑ c ∈ C, ∑ d ∈ D, ((𝒢 i).anchorCount a b c d : ℝ)) /

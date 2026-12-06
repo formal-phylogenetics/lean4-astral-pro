@@ -346,11 +346,13 @@ private theorem claim2_card_matches (hG : G.IsTagged) (hb : Function.Bijective G
 
 end GeneTree
 
-/-- **The MQSST objective** (`claim2:score`, Claim 2). For gene trees with only speciations and one gene
-in each species, the per-locus score of a binary tree is ASTRAL's quartet score of it with respect to
-the unrooted gene trees. -/
+/-- **The MQSST objective** (`claim2:score`, Claim 2). For gene trees with only speciations in which
+every species has a gene (so exactly one: only speciations make the labels injective), the per-locus
+score of a binary tree is ASTRAL's quartet score of it with respect to the unrooted gene trees.
+ASTRAL's score, as lean4-astral formalizes it, takes gene trees on all the species; with missing
+species the per-locus score is the quartet score of `plScore_eq_quartets`. -/
 theorem plScore_eq_score {k : ℕ} (𝒢 : Fin k → GeneTree X) (h𝒢 : ∀ i, (𝒢 i).IsTagged)
-    (hS : ∀ i, (𝒢 i).OnlySpeciations) (hb : ∀ i, Function.Bijective (𝒢 i).label)
+    (hS : ∀ i, (𝒢 i).OnlySpeciations) (hb : ∀ i, Function.Surjective (𝒢 i).label)
     {T : Finset (Finset X)} (hT : IsBinaryTree T) :
     (plScore 𝒢 T : ℝ) = Astral.score (fun i => (𝒢 i).speciesTree) T := by
   classical
@@ -358,7 +360,8 @@ theorem plScore_eq_score {k : ℕ} (𝒢 : Fin k → GeneTree X) (h𝒢 : ∀ i,
   have hi : ∀ i, (((𝒢 i).plScore T : ℕ) : ℝ) =
       ∑ s : QuartetTree X, if Displays T s ∧ Displays (𝒢 i).speciesTree s then (1 : ℝ) else 0 := by
     intro i
-    rw [plScore_eq_quartets (h𝒢 i) (hS i), GeneTree.claim2_card_matches (h𝒢 i) (hb i) hT,
+    rw [plScore_eq_quartets (h𝒢 i) (hS i),
+      GeneTree.claim2_card_matches (h𝒢 i) ⟨GeneTree.claim2_label_injective (h𝒢 i) (hS i), hb i⟩ hT,
       natCast_card_filter (R := ℝ)]
   -- ASTRAL's score counts, for each quartet tree of `T`, the gene trees displaying it
   unfold plScore Astral.score quartetSupport Astral.geneWeight quartetCount
@@ -548,9 +551,15 @@ private theorem claim2_isTraceback_iff {w : QuartetTree X → ℝ} {𝒞 : Finse
       le_antisymm (hmax₀ R hR) (hmax _ hR₀)
     exact Astral.isTraceback_of_eq hR (by rw [hval, he])
 
-/-- **Claim 2** (`claim2`). For gene trees with only speciation nodes and one gene in each species,
-ASTRAL-Pro and ASTRAL, with the same bipartitions `𝒳`, return the same trees: a tree is an output of
-one, under some rule for breaking ties, exactly when it is an output of the other.
+/-- **Claim 2** (`claim2`). For gene trees with only speciation nodes in which every species has a
+gene, ASTRAL-Pro and ASTRAL, run on the same bipartitions `𝒳`, return the same trees: a tree is an
+output of one, under some rule for breaking ties, exactly when it is an output of the other. The
+paper's sentence "the tree returned by ASTRAL-Pro is the same as the one returned by ASTRAL" is read
+this way, since both choose among optimal trees by a rule for breaking ties that the paper leaves
+open. The paper allows missing species; ASTRAL as lean4-astral formalizes it takes gene trees on all
+the species, which this statement assumes (with missing species, the two objectives agree by
+`plScore_eq_quartets`). The two methods build `X` differently (Algorithm 2 and ASTRAL-III's
+heuristics); the claim compares their dynamic programs on one `X`.
 
 Following the paper ("`Σ_{P∈P(S)} w_pro(P) = Σ_{P∈P(S)} W(P)` regardless of rooting"): a rooted tree
 is a result of backtracking in either recursion exactly when it is a binary tree with clusters in `X*`
@@ -558,9 +567,8 @@ of largest weight. On such a tree, the weight with `w_pro` is the per-locus quar
 unrooted tree (Lemma 4), and the weight with ASTRAL's `W` is twice its quartet score; the two scores
 are equal (`plScore_eq_score`), so both recursions maximize the same objective. -/
 theorem claim2 {k : ℕ} (𝒢 : Fin k → GeneTree X) (h𝒢 : ∀ i, (𝒢 i).IsTagged)
-    (hS : ∀ i, (𝒢 i).OnlySpeciations) (hb : ∀ i, Function.Bijective (𝒢 i).label)
-    {𝒳 : Finset (Finset (Finset X))} (h𝒳 : ∀ b ∈ 𝒳, Astral.IsBipartition b)
-    (T : Finset (Finset X)) :
+    (hS : ∀ i, (𝒢 i).OnlySpeciations) (hb : ∀ i, Function.Surjective (𝒢 i).label)
+    {𝒳 : Finset (Finset (Finset X))} (T : Finset (Finset X)) :
     IsProOutput 𝒢 𝒳 T ↔ Astral.IsAstralOutput (fun i => (𝒢 i).speciesTree) 𝒳 T := by
   -- on a binary tree with clusters in `X*`, both weights are given by the score of its unrooted tree
   have hw : ∀ R', IsBinaryClusterTree (Astral.sides 𝒳) univ R' →

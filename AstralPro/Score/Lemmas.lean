@@ -487,7 +487,7 @@ private theorem block_structure {T : Finset (Finset X)} (hT : IsBinaryTree T)
   · exact absurd h.symm hne
 
 /-- **Lemma 3** (`lemma3`). An SQ `Q` whose topology matches the binary species tree `T` is mapped
-from left, `Q →^{w_G(Q)} P`, to exactly one node `P` of `T`. -/
+from left, `Q →^{ψ_G(Q)} P`, to exactly one node `P` of `T`. -/
 theorem lemma3 (hG : G.IsTagged) {T : Finset (Finset X)} (hT : IsBinaryTree T)
     {Q : Finset (Fin G.m)} (hQ : G.IsSQ Q) (hM : G.Matches T Q) :
     ∃! P, P ∈ Astral.vertices T ∧ G.MapsLeft (G.anchorLCA Q) P Q := by
@@ -691,7 +691,7 @@ private theorem anchorLCA_mem_internal (hG : G.IsTagged) {Q : Finset (Fin G.m)} 
 
 /-- **Equation (S5).** By Lemmas 1 and 3, each class of matching SQs is mapped from left to exactly
 one node of `T`: `q(S, G)` is the sum over the nodes `P` of `T` of the number of classes
-`(α_G(Q), w_G(Q))` with `Q →^{w_G(Q)} P`. -/
+`(α_G(Q), ψ_G(Q))` with `Q →^{ψ_G(Q)} P`. -/
 private theorem plScore_eq_sum (hG : G.IsTagged) {T : Finset (Finset X)} (hT : IsBinaryTree T) :
     G.plScore T = ∑ P ∈ Astral.vertices T,
       #((univ.filter fun Q => G.MapsLeft (G.anchorLCA Q) P Q).image

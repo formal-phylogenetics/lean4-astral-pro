@@ -84,8 +84,8 @@ private theorem claim2_proReturns_iff {k : ℕ} {G : Fin k → Finset (Finset X)
       Astral.IsAstralOutput (fun i => unroot (G i)) Astral.allBipartitions T' := by
     intro T'
     have h := claim2 (fun i => ofSpeciesTree (G i)) (fun i => claim2_isTagged_ofSpeciesTree (hG i))
-      (fun _ _ _ => rfl) (fun _ => (Fintype.equivFin X).symm.bijective)
-      Astral.isBipartition_of_mem_allBipartitions T'
+      (fun _ _ _ => rfl) (fun _ => (Fintype.equivFin X).symm.surjective) (𝒳 := Astral.allBipartitions)
+      T'
     simpa only [claim2_speciesTree_ofSpeciesTree] using h
   unfold ProReturns Astral.Returns
   simp only [hc]
