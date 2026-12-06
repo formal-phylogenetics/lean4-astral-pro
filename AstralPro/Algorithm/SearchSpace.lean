@@ -61,6 +61,22 @@ def sampleFull (A : Finset (Fin G.m)) : Finset (Finset (Finset X)) :=
 termination_by #A
 decreasing_by all_goals omega
 
+/-- The multiset part of `SampleFull(G, A, c)`: `Ω(G|A)` repeated `2^c` times when the genes of `A`
+are in distinct species; otherwise, with `c > 0`, the union of the multisets of `A_l` and `A_r` with
+`c - 1`, and with `c = 0` the multiset of one of them, which the algorithm picks at random with
+probability `1/2` and `pick A` names (`true` for `A_l`). -/
+def sampleFullMulti (pick : Finset (Fin G.m) → Bool) (A : Finset (Fin G.m)) (c : ℕ) :
+    Multiset (Finset (Finset X)) :=
+  if #(G.species A) = #A then Multiset.replicate (2 ^ c) (G.speciesClusters A)
+  else if #(G.leftPart A) < #A ∧ #(G.rightPart A) < #A then
+    if c = 0 then
+      (if pick A then sampleFullMulti pick (G.leftPart A) 0
+        else sampleFullMulti pick (G.rightPart A) 0)
+    else sampleFullMulti pick (G.leftPart A) (c - 1) + sampleFullMulti pick (G.rightPart A) (c - 1)
+  else 0
+termination_by #A
+decreasing_by all_goals omega
+
 /-- The duplication nodes of `G`. -/
 def dups : Finset (Finset (Fin G.m)) := G.internal.filter fun U => G.spec U = false
 
@@ -431,6 +447,22 @@ theorem sampleFull_of_dups_eq_empty (hG : G.IsTagged) (hd : G.dups = ∅)
   rw [sampleFull.eq_1, ite_eq_left h1, speciesClusters,
     filter_true_of_mem fun C hC => by simpa using hG.binary.1.2.2.1 C hC]
   simp only [inter_univ]
+
+end GeneTree
+
+namespace GeneTree
+
+variable {G : GeneTree X}
+
+/-- **The sample of each gene tree** (`alg2:I`, "Search Space": "per each gene, `2^C` (default:
+`C = 4`) single-copy trees are sampled from `F`, creating a multiset `I`"). Whatever the random
+choices, the multiset part of `SampleFull(G, A, c)` has `2^c` trees, each of them in the set part
+`F`. -/
+theorem sampleFullMulti_spec (hG : G.IsTagged) (pick : Finset (Fin G.m) → Bool)
+    {A : Finset (Fin G.m)} (hA : A.Nonempty) (c : ℕ) :
+    Multiset.card (G.sampleFullMulti pick A c) = 2 ^ c ∧
+      ∀ t ∈ G.sampleFullMulti pick A c, t ∈ G.sampleFull A := by
+  sorry
 
 end GeneTree
 
