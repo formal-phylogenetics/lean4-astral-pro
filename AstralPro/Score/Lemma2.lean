@@ -460,24 +460,23 @@ omit [DecidableEq X] in
 /-- `PostBefore v u` fails when `u` is a nonempty set of genes below `v`. -/
 private theorem lemma2_not_postBefore_of_subset {u v : Finset (Fin G.m)} (huv : u ⊆ v)
     (hu : u.Nonempty) : ¬ G.PostBefore v u := by
-  rintro (h | ⟨W, -, hvW, huW⟩)
+  rintro (h | ⟨W, -, -, hvW, huW⟩)
   · exact not_subset_of_ssubset h huv
   · obtain ⟨x, hx⟩ := hu
     exact (mem_sdiff.1 (huW hx)).2 (hvW (huv hx))
 
-/-- `PostBefore v u` fails when `v` is below the right child and `u`, with two genes or more, below
-the left child of an internal node `w`. -/
+/-- `PostBefore v u` fails when `v` is below the right child and `u` below the left child of an
+internal node `w`, both nonempty. -/
 private theorem lemma2_not_postBefore_right_left (hG : G.IsTagged) {w u v : Finset (Fin G.m)}
     (hw : w ∈ G.clusters) (hw2 : 2 ≤ #w) (hu : u ⊆ G.left w) (hv : v ⊆ G.right w)
-    (hu2 : 2 ≤ #u) (hvn : v.Nonempty) : ¬ G.PostBefore v u := by
+    (hun : u.Nonempty) (hvn : v.Nonempty) : ¬ G.PostBefore v u := by
   have hH := lemma2_hier hG
   obtain ⟨hL, hR, hdisj, hne⟩ := lemma2_node hG hw hw2
-  obtain ⟨x, hx⟩ := card_pos.1 (by omega : 0 < #u)
+  obtain ⟨x, hx⟩ := hun
   obtain ⟨y, hy⟩ := hvn
-  rintro (h | ⟨W, hW, hvW, huW⟩)
+  rintro (h | ⟨W, hW, hW2, hvW, huW⟩)
   · exact disjoint_left.1 hdisj (hu (h.subset hy)) (hv hy)
   · have huW' : u ⊆ W := huW.trans sdiff_subset
-    have hW2 : 2 ≤ #W := hu2.trans (card_le_card huW')
     have hLW := (mem_childClusters.1 (hG.left_mem W hW hW2)).2.1.subset
     have hwW : w ⊆ W := by
       rw [← hH.lca_pair_eq_of_mem_childClusters hw hL hR hne (hu hx) (hv hy)]
@@ -646,7 +645,7 @@ private theorem lemma2_mapsLeft_balanced (hG : G.IsTagged) {w : Finset (Fin G.m)
     rw [hanch, mem_insert, mem_singleton] at hv'
     rcases hv' with rfl | rfl
     · exact absurd rfl hne'
-    · exact Or.inr ⟨w, hw, huL, hvR⟩
+    · exact Or.inr ⟨w, hw, hw2, huL, hvR⟩
   · intro x hx
     obtain ⟨g, hg, rfl⟩ := mem_image.1 hx
     obtain ⟨hgQ, hgu⟩ := mem_inter.1 hg
@@ -944,8 +943,6 @@ private theorem lemma2_shape (hG : G.IsTagged) {w : Finset (Fin G.m)} (hw : w �
       refine not_subset_of_ssubset (mem_childClusters.1 hC).2.1 ?_
       rw [← hwuv]
       exact lca_subset (mem_childClusters.1 hC).1 (union_subset h1 h2)
-    have hu2 : 2 ≤ #(lca G.clusters {a, b}) := (mem_filter.1 hu).2.2.1
-    have hv2 : 2 ≤ #(lca G.clusters {c, d}) := (mem_filter.1 hv).2.2.1
     have hu'' : u' = lca G.clusters {a, b} ∨ u' = lca G.clusters {c, d} := by
       rw [hanch, mem_insert, mem_singleton] at hu'
       exact hu'
@@ -959,7 +956,7 @@ private theorem lemma2_shape (hG : G.IsTagged) {w : Finset (Fin G.m)} (hw : w �
           · exact h
           · subst h
             exact absurd (hpost _ hu huv)
-              (lemma2_not_postBefore_right_left hG hw hw2 hu1 hv1 hu2 ⟨c, hcv⟩)
+              (lemma2_not_postBefore_right_left hG hw hw2 hu1 hv1 ⟨a, hau⟩ ⟨c, hcv⟩)
         subst hu'eq
         exact ⟨a, b, c, d, rfl, ⟨B, hB, hlabel a (mem_inter.2 ⟨by simp, hau⟩),
           hlabel b (mem_inter.2 ⟨by simp, hbu⟩)⟩, Or.inl ⟨hu1 hau, hu1 hbu, hv1 hcv, hv1 hdv⟩⟩
@@ -969,7 +966,7 @@ private theorem lemma2_shape (hG : G.IsTagged) {w : Finset (Fin G.m)} (hw : w �
           rcases hu'' with h | h
           · subst h
             exact absurd (hpost _ hv huv.symm)
-              (lemma2_not_postBefore_right_left hG hw hw2 hv1 hu1 hv2 ⟨a, hau⟩)
+              (lemma2_not_postBefore_right_left hG hw hw2 hv1 hu1 ⟨c, hcv⟩ ⟨a, hau⟩)
           · exact h
         subst hu'eq
         refine ⟨c, d, a, b, lemma2_swap_pairs a b c d, ⟨B, hB, hlabel c (mem_inter.2 ⟨by simp, hcv⟩),

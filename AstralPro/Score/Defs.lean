@@ -184,9 +184,10 @@ namespace GeneTree
 variable (G : GeneTree X)
 
 /-- The node `U` comes before the node `V` in a postorder traversal of `G`, with the orientation of
-the input: `U` is below `V`, or `U` is in the left subtree and `V` in the right subtree of a node. -/
+the input: `U` is below `V`, or `U` is in the left subtree and `V` in the right subtree of an internal
+node. -/
 def PostBefore (U V : Finset (Fin G.m)) : Prop :=
-  U ⊂ V ∨ ∃ W ∈ G.clusters, U ⊆ G.left W ∧ V ⊆ G.right W
+  U ⊂ V ∨ ∃ W ∈ G.clusters, 2 ≤ #W ∧ U ⊆ G.left W ∧ V ⊆ G.right W
 
 instance (U V : Finset (Fin G.m)) : Decidable (G.PostBefore U V) := by
   unfold PostBefore; infer_instance

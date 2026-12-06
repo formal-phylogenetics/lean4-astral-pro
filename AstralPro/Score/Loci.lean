@@ -1,6 +1,6 @@
 module
 
-public import AstralPro.Score.Quartets
+public import AstralPro.Score.AnchorLCA
 
 /-!
 # Proposition 2: loci
@@ -84,38 +84,21 @@ set_option linter.unusedSectionVars false in
 /-- **Proposition 2** (`prop2`). In a correctly rooted and tagged tree, with the loci of its nodes,
 the genes of an SQ `Q` below its anchor LCA `w` (three of them when `Q ◁ G`, four when `Q ⊥ G`) are
 all in loci that descend from the locus of `w`: at the time of the speciation `w`, they share the
-ancestral locus of `w`. This holds for every SQ of an equivalence class, since they share `w`. -/
+ancestral locus of `w`. This holds for every SQ of an equivalence class, since they share `w`.
+
+"At the time of the speciation `w`, they share the ancestral locus of `w`" is read as "the loci of
+the genes descend from the locus of `w`". Read so, the conclusion holds for every node `w` and every
+gene below it (`quartets_locusAncestor`); the SQ hypothesis gives the count of three or four genes
+(`anchorLCA_eq_lcaOf`). -/
 theorem prop2 {G : GeneTree X} (hG : G.IsTagged) {Λ : Type*} {locus : Finset (Fin G.m) → Λ}
     {parent : Λ → Option Λ} (hL : G.IsLocusHistory locus parent) {Q : Finset (Fin G.m)}
     (hQ : G.IsSQ Q) :
     #(Q.filter (· ∈ G.anchorLCA Q)) = (if G.IsUnbalanced Q then 3 else 4) ∧
       ∀ x ∈ Q, x ∈ G.anchorLCA Q → LocusAncestor parent (locus (G.anchorLCA Q)) (locus {x}) := by
-  obtain ⟨W, W₁, W₂, a, b, c, d, rfl, hW, hW₁, hW₂, hne, hab, ha, hb, hc, hd⟩ :=
-    quartets_exists_config hG hQ.1
-  have hW₁W := (mem_childClusters.1 hW₁).2.1.subset
-  have hW₂W := (mem_childClusters.1 hW₂).2.1.subset
-  have hdisj := hG.binary.1.disjoint_of_mem_childClusters hW₁ hW₂ hne
-  have hac : a ≠ c := fun e => disjoint_left.1 hdisj ha (e ▸ hc)
-  have hbc : b ≠ c := fun e => disjoint_left.1 hdisj hb (e ▸ hc)
-  -- the anchor LCA `w` is `W`
-  have hw : G.anchorLCA {a, b, c, d} = W := by
-    rcases hd with hd | ⟨hcd, hd⟩
-    · exact (quartets_unbalanced hG hW hW₁ hW₂ hne hab ha hb hc hd).2.2.2.2.2.2
-    · exact (quartets_balanced hG hW hW₁ hW₂ hne hab ha hb hcd hc hd).2.2.2.2.2.2.2.2
-  rw [hw]
-  refine ⟨?_, fun x _ hx =>
-    quartets_locusAncestor hG hL hW (hG.binary.1.2.1 x) (singleton_subset_iff.2 hx)⟩
-  rcases hd with hd | ⟨hcd, hd⟩
-  · -- `(((a, b), c), d)`: the genes below `w` are `a, b, c`
-    rw [ite_eq_left (quartets_unbalanced hG hW hW₁ hW₂ hne hab ha hb hc hd).2.2.2.2.2.1]
-    have : ({a, b, c, d} : Finset (Fin G.m)).filter (· ∈ W) = {a, b, c} := by
-      simp [filter_insert, filter_singleton, hW₁W ha, hW₁W hb, hW₂W hc, hd]
-    rw [this, card_eq_three.2 ⟨a, b, c, hab, hac, hbc, rfl⟩]
-  · -- `((a, b), (c, d))`: the four genes are below `w`
-    rw [ite_eq_right (quartets_balanced hG hW hW₁ hW₂ hne hab ha hb hcd hc hd).2.2.2.2.2.2.2.1]
-    have : ({a, b, c, d} : Finset (Fin G.m)).filter (· ∈ W) = {a, b, c, d} := by
-      simp [filter_insert, filter_singleton, hW₁W ha, hW₁W hb, hW₂W hc, hW₂W hd]
-    rw [this, hQ.1]
+  -- the genes below `w`: three or four (the anchor LCA is the least common ancestor of three or
+  -- four genes of `Q`); each of them descends from the locus of `w`
+  exact ⟨(anchorLCA_eq_lcaOf hG hQ.1).2, fun x _ hx => quartets_locusAncestor hG hL
+    (quartets_mem_anchorLCA hG hQ.1).1 (hG.binary.1.2.1 x) (singleton_subset_iff.2 hx)⟩
 
 end GeneTree
 

@@ -1046,18 +1046,18 @@ omit [Fintype X] [DecidableEq X] in
 /-- A node does not come before a nonempty node below it in a postorder traversal. -/
 theorem quartets_not_postBefore_of_subset {u v : Finset (Fin G.m)} (hv : v.Nonempty)
     (hvu : v ⊆ u) : ¬ G.PostBefore u v := by
-  rintro (h | ⟨W, -, hu, hv'⟩)
+  rintro (h | ⟨W, -, -, hu, hv'⟩)
   · exact not_subset_of_ssubset h hvu
   · obtain ⟨x, hx⟩ := hv
     exact (mem_sdiff.1 (hv' hx)).2 (hu (hvu hx))
 
 omit [Fintype X] in
-/-- Let `u` and `v` be nodes below the two different children `W₁`, `W₂` of `W`, with `v` internal.
+/-- Let `u` and `v` be nonempty sets of genes below the two different children `W₁`, `W₂` of `W`.
 Then `u` comes before `v` in a postorder traversal exactly when `W₁` is the left child of `W`. -/
 theorem quartets_postBefore_iff (hG : G.IsTagged) {W W₁ W₂ u v : Finset (Fin G.m)}
     (hW : W ∈ G.clusters) (hW₁ : W₁ ∈ childClusters G.clusters W)
     (hW₂ : W₂ ∈ childClusters G.clusters W) (hne : W₁ ≠ W₂) (hu : u ⊆ W₁) (hv : v ⊆ W₂)
-    (hune : u.Nonempty) (hv2 : 2 ≤ #v) : G.PostBefore u v ↔ G.left W = W₁ := by
+    (hune : u.Nonempty) (hvne : v.Nonempty) : G.PostBefore u v ↔ G.left W = W₁ := by
   have hH := hG.binary.1
   have hdisj := hH.disjoint_of_mem_childClusters hW₁ hW₂ hne
   have same : ∀ {V C C' : Finset (Fin G.m)}, C ∈ childClusters G.clusters V →
@@ -1065,12 +1065,12 @@ theorem quartets_postBefore_iff (hG : G.IsTagged) {W W₁ W₂ u v : Finset (Fin
     fun hC hC' z hzC hzC' => by_contra fun h =>
       disjoint_left.1 (hH.disjoint_of_mem_childClusters hC hC' h) hzC hzC'
   obtain ⟨x, hx⟩ := hune
-  obtain ⟨y, hy⟩ : v.Nonempty := card_pos.1 (by omega)
+  obtain ⟨y, hy⟩ := hvne
   constructor
-  · rintro (h | ⟨V, hV, huV, hvV⟩)
+  · rintro (h | ⟨V, hV, hV2, huV, hvV⟩)
     · exact absurd (hv (h.subset hx)) (disjoint_left.1 hdisj (hu hx))
     · have hvV' : v ⊆ V := fun z hz => (mem_sdiff.1 (hvV hz)).1
-      have hl := hG.left_mem V hV (hv2.trans (card_le_card hvV'))
+      have hl := hG.left_mem V hV hV2
       have hxV : x ∈ V := (mem_childClusters.1 hl).2.1.subset (huV hx)
       have hxW := (mem_childClusters.1 hW₁).2.1.subset (hu hx)
       have hyW := (mem_childClusters.1 hW₂).2.1.subset (hv hy)
@@ -1088,7 +1088,7 @@ theorem quartets_postBefore_iff (hG : G.IsTagged) {W W₁ W₂ u v : Finset (Fin
           have hDl : D = G.left V := same hD hl (hWD hxW) (huV hx)
           exact ((mem_sdiff.1 (hvV hy)).2 (hDl ▸ hWD hyW)).elim
   · intro hl
-    refine Or.inr ⟨W, hW, hl ▸ hu, fun z hz => ?_⟩
+    refine Or.inr ⟨W, hW, quartets_two_le_card hG hW₁, hl ▸ hu, fun z hz => ?_⟩
     simp only [GeneTree.right, mem_sdiff, hl]
     exact ⟨(mem_childClusters.1 hW₂).2.1.subset (hv hz), disjoint_right.1 hdisj (hv hz)⟩
 
@@ -1106,10 +1106,6 @@ theorem lemma1 (hG : G.IsTagged) {Q₁ Q₂ w : Finset (Fin G.m)} {P : Finset (F
     quartets_equivalent hG hs₁ h₂ h hW hW₁ hW₂ hne hab ha hb hc hd
   have hW₁W := (mem_childClusters.1 hW₁).2.1
   have hdisj := hG.binary.1.disjoint_of_mem_childClusters hW₁ hW₂ hne
-  have two_le : ∀ x y : Fin G.m, x ≠ y → 2 ≤ #(G.lcaOf {x, y}) := fun x y hxy => by
-    have := card_le_card (subset_lca G.clusters {x, y})
-    rw [card_pair hxy] at this
-    exact this
   rcases hd' with ⟨hd, hd'⟩ | ⟨hcd, hd, hcd', hd'⟩
   · -- unbalanced: the first anchor is the least common ancestor of the cherry `a, b`
     obtain ⟨-, hP, hPQ, -, hanch, -⟩ := quartets_unbalanced hG hW hW₁ hW₂ hne hab ha hb hc hd
@@ -1143,26 +1139,26 @@ theorem lemma1 (hG : G.IsTagged) {Q₁ Q₂ w : Finset (Fin G.m)} {P : Finset (F
     rcases hu with hu | hu <;> subst hu
     · have hl : G.left W = W₁ :=
         (quartets_postBefore_iff hG hW hW₁ hW₂ hne hP₁ hP₂ ⟨a, subset_lca _ _ (by simp)⟩
-          (two_le c d hcd)).1 (hfirst _ (by rw [hanch]; simp) hne₁₂)
+          ⟨c, subset_lca _ _ (by simp)⟩).1 (hfirst _ (by rw [hanch]; simp) hne₁₂)
       refine ⟨G.lcaOf {a', b'}, by rw [hanch']; simp, fun v hv hvne => ?_, B, hB, ?_⟩
       · rw [hanch', mem_insert, mem_singleton] at hv
         rcases hv with hv | hv
         · exact absurd hv hvne
         · rw [hv]
           exact (quartets_postBefore_iff hG hW hW₁ hW₂ hne hP₁' hP₂'
-            ⟨a', subset_lca _ _ (by simp)⟩ (two_le c' d' hcd')).2 hl
+            ⟨a', subset_lca _ _ (by simp)⟩ ⟨c', subset_lca _ _ (by simp)⟩).2 hl
       · rw [inter_comm, hP₁Q']
         rw [inter_comm, hP₁Q] at hsub
         simpa [species, image_insert, la, lb] using hsub
     · have hl : G.left W = W₂ :=
         (quartets_postBefore_iff hG hW hW₂ hW₁ hne.symm hP₂ hP₁ ⟨c, subset_lca _ _ (by simp)⟩
-          (two_le a b hab)).1 (hfirst _ (by rw [hanch]; simp) hne₁₂.symm)
+          ⟨a, subset_lca _ _ (by simp)⟩).1 (hfirst _ (by rw [hanch]; simp) hne₁₂.symm)
       refine ⟨G.lcaOf {c', d'}, by rw [hanch']; simp, fun v hv hvne => ?_, B, hB, ?_⟩
       · rw [hanch', mem_insert, mem_singleton] at hv
         rcases hv with hv | hv
         · rw [hv]
           exact (quartets_postBefore_iff hG hW hW₂ hW₁ hne.symm hP₂' hP₁'
-            ⟨c', subset_lca _ _ (by simp)⟩ (two_le a' b' hab')).2 hl
+            ⟨c', subset_lca _ _ (by simp)⟩ ⟨a', subset_lca _ _ (by simp)⟩).2 hl
         · exact absurd hv hvne
       · rw [inter_comm, hP₂Q']
         rw [inter_comm, hP₂Q] at hsub

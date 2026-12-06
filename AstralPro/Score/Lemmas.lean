@@ -59,7 +59,7 @@ omit [Fintype X] [DecidableEq X] in
 /-- A node does not come before a nonempty node below it. -/
 private theorem not_postBefore_of_ssubset {U V : Finset (Fin G.m)} (hV : V.Nonempty)
     (h : V ⊂ U) : ¬ G.PostBefore U V := by
-  rintro (h' | ⟨W, -, hUW, hVW⟩)
+  rintro (h' | ⟨W, -, -, hUW, hVW⟩)
   · exact ssubset_asymm h h'
   · obtain ⟨y, hy⟩ := hV
     exact (mem_sdiff.1 (hVW hy)).2 (hUW (h.subset hy))
@@ -83,19 +83,14 @@ private theorem postBefore_core (hG : G.IsTagged) {U V W W' : Finset (Fin G.m)}
       exact (mem_sdiff.1 this).2 (h3 hz)
 
 omit [Fintype X] in
-/-- The postorder is asymmetric on internal nodes. -/
-private theorem postBefore_asymm (hG : G.IsTagged) {U V : Finset (Fin G.m)} (hU : 2 ≤ #U)
-    (hV : 2 ≤ #V) (h₁ : G.PostBefore U V) (h₂ : G.PostBefore V U) : False := by
-  have hUn : U.Nonempty := card_pos.1 (by omega)
-  have hVn : V.Nonempty := card_pos.1 (by omega)
-  rcases h₁ with h₁ | ⟨W, hW, h1, h2⟩
+/-- The postorder is asymmetric on nonempty sets of genes. -/
+private theorem postBefore_asymm (hG : G.IsTagged) {U V : Finset (Fin G.m)} (hUn : U.Nonempty)
+    (hVn : V.Nonempty) (h₁ : G.PostBefore U V) (h₂ : G.PostBefore V U) : False := by
+  rcases h₁ with h₁ | ⟨W, hW, h2W, h1, h2⟩
   · exact not_postBefore_of_ssubset hUn h₁ h₂
-  rcases h₂ with h₂ | ⟨W', hW', h3, h4⟩
-  · exact not_postBefore_of_ssubset hVn h₂ (Or.inr ⟨W, hW, h1, h2⟩)
+  rcases h₂ with h₂ | ⟨W', hW', h2W', h3, h4⟩
+  · exact not_postBefore_of_ssubset hVn h₂ (Or.inr ⟨W, hW, h2W, h1, h2⟩)
   have hVW : V ⊆ W := fun y hy => (mem_sdiff.1 (h2 hy)).1
-  have hUW' : U ⊆ W' := fun y hy => (mem_sdiff.1 (h4 hy)).1
-  have h2W : 2 ≤ #W := hV.trans (card_le_card hVW)
-  have h2W' : 2 ≤ #W' := hU.trans (card_le_card hUW')
   have hVW' : V ⊆ W' := h3.trans (left_subset hG hW' h2W')
   obtain ⟨y, hy⟩ := hVn
   rcases hG.binary.1.subset_or_subset_of_mem hW hW' (hVW hy) (hVW' hy) with h | h
@@ -190,9 +185,9 @@ private theorem exists_first (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : #Q =
       have := card_le_card hsub
       omega
     rcases hleft with hl₁ | hl₂
-    · refine Or.inl (Or.inr ⟨W, hW, by rw [hl₁]; exact h1C, h2C.trans ?_⟩)
+    · refine Or.inl (Or.inr ⟨W, hW, h2, by rw [hl₁]; exact h1C, h2C.trans ?_⟩)
       exact subset_right hG hW h2 hC₂ fun h => hC₁₂ (hl₁.symm.trans h.symm)
-    · refine Or.inr (Or.inr ⟨W, hW, by rw [hl₂]; exact h2C, h1C.trans ?_⟩)
+    · refine Or.inr (Or.inr ⟨W, hW, h2, by rw [hl₂]; exact h2C, h1C.trans ?_⟩)
       exact subset_right hG hW h2 hC₁ fun h => hC₁₂ (h.trans hl₂)
   · rcases hH.subset_or_subset_of_not_disjoint h₁.1 h₂.1 hd with h | h
     · exact Or.inl (Or.inl (Finset.ssubset_iff_subset_ne.2 ⟨h, hne⟩))
@@ -205,8 +200,9 @@ private theorem first_unique (hG : G.IsTagged) {Q u u' : Finset (Fin G.m)}
     (hu' : u' ∈ G.anchors Q) (hfu' : ∀ v ∈ G.anchors Q, v ≠ u' → G.PostBefore u' v) :
     u = u' := by
   by_contra h
-  exact postBefore_asymm hG (isAnchor_of_mem hu).2.1 (isAnchor_of_mem hu').2.1
-    (hfu u' hu' (Ne.symm h)) (hfu' u hu h)
+  exact postBefore_asymm hG (card_pos.1 (by have := (isAnchor_of_mem hu).2.1; omega))
+    (card_pos.1 (by have := (isAnchor_of_mem hu').2.1; omega)) (hfu u' hu' (Ne.symm h))
+    (hfu' u hu h)
 
 /-- The genes of `Q` below the anchor that comes first in the postorder are a cherry `{a, b}` of the
 topology of `Q`: two genes. -/
