@@ -25,8 +25,14 @@ with no event (`GDLModel.quiet`): the families are independent and that history 
 probability. Its gene tree has one gene in each species, only speciations and the topology of the
 species tree (`AstralPro.GDL.Quiet`), so its per-locus score of a binary tree counts the quartet
 trees that the tree shares with the species tree (Claim 2), and the species tree scores strictly
-more than every other binary tree. The unrooted species tree is then the only optimum of the sum,
-and ASTRAL-Pro returns it (Theorem 1).
+more than every other binary tree. The unrooted species tree is then the only optimum of the sum
+(`theorem2`).
+
+On that event, ASTRAL-Pro returns the species tree (Theorem 1, `theorem2_returns`). When moreover
+some family has no event, the search space of Algorithm 2 holds the bipartitions of the species
+tree, and ASTRAL-Pro restricted to it returns the species tree (`theorem2_buildX`). Rerooting under
+the condition of Claim 1 keeps every per-locus score, so the same event gives the result for
+partially correct rootings (`theorem2_partial_root`).
 -/
 
 @[expose] public noncomputable section
@@ -147,12 +153,6 @@ private theorem thm2_uniqueMax (M : GDLModel X) {k : ℕ} {h : Fin k → History
   rw [hi₀]
   exact thm2_plScore_lt_quiet M hT hne
 
-/-- The unique optimum depends only on the per-locus scores. -/
-private theorem thm2_uniqueMax_congr (M : GDLModel X) {k : ℕ} {𝒢 𝒢' : Fin k → GeneTree X}
-    (h : ∀ T, plScore 𝒢' T = plScore 𝒢 T) (hu : thm2_UniqueMax M 𝒢) : thm2_UniqueMax M 𝒢' := by
-  simp only [thm2_UniqueMax, h]
-  exact hu
-
 /-- With a unique optimum, the optimal solutions of the MLQST problem are the unrooted species
 tree. -/
 private theorem thm2_isMLQSTOptimal_iff (M : GDLModel X) {k : ℕ} {𝒢 : Fin k → GeneTree X}
@@ -167,16 +167,33 @@ private theorem thm2_isMLQSTOptimal_iff (M : GDLModel X) {k : ℕ} {𝒢 : Fin k
   · rintro rfl
     exact ⟨thm2_isBinaryTree M, fun T' _ => hu.1 T'⟩
 
-/-- With a unique optimum, ASTRAL-Pro with all bipartitions returns the unrooted species tree
-(Theorem 1). -/
+/-- When the unrooted species tree is the only optimal solution of the MLQST problem, ASTRAL-Pro
+with all bipartitions returns it: by Theorem 1, it returns a tree, and every tree it returns is
+optimal. -/
 private theorem thm2_returns_of (M : GDLModel X) {k : ℕ} {𝒢 : Fin k → GeneTree X}
-    (h𝒢 : ∀ i, (𝒢 i).IsTagged) (hu : thm2_UniqueMax M 𝒢) :
+    (h𝒢 : ∀ i, (𝒢 i).IsTagged) (hopt : ∀ T, IsMLQSTOptimal 𝒢 T ↔ T = unroot M.σ.clusters) :
     ProReturns 𝒢 Astral.allBipartitions (unroot M.σ.clusters) := by
   have : Nonempty X := by
     obtain ⟨x, -⟩ := M.σ.nonempty_of_mem univ M.σ.univ_mem
     exact ⟨x⟩
-  obtain ⟨hex, hopt⟩ := theorem1 𝒢 h𝒢
-  exact ⟨hex, fun T hT => (thm2_isMLQSTOptimal_iff M hu T).1 (hopt T hT)⟩
+  obtain ⟨hex, h1⟩ := theorem1 𝒢 h𝒢
+  exact ⟨hex, fun T hT => (hopt T).1 (h1 T hT)⟩
+
+/-- The optimal solutions of the MLQST problem depend only on the per-locus scores. -/
+private theorem thm2_isMLQSTOptimal_congr {k : ℕ} {𝒢 𝒢' : Fin k → GeneTree X}
+    (h : ∀ T, plScore 𝒢' T = plScore 𝒢 T) (T : Finset (Finset X)) :
+    IsMLQSTOptimal 𝒢' T ↔ IsMLQSTOptimal 𝒢 T :=
+  ⟨fun ⟨hb, hle⟩ => ⟨hb, fun T' hT' => by rw [← h, ← h]; exact hle T' hT'⟩,
+    fun ⟨hb, hle⟩ => ⟨hb, fun T' hT' => by rw [h, h]; exact hle T' hT'⟩⟩
+
+/-- A squeeze: if `a k ≤ c k + b k` and `c k ≤ 1`, with `a → 1` and `b → 0`, then `c → 1`. -/
+private theorem thm2_tendsto_one {a b c : ℕ → ENNReal} (ha : Tendsto a atTop (𝓝 1))
+    (hb : Tendsto b atTop (𝓝 0)) (hle : ∀ k, a k ≤ c k + b k) (hc : ∀ k, c k ≤ 1) :
+    Tendsto c atTop (𝓝 1) := by
+  have h := ENNReal.Tendsto.sub ha hb (Or.inl ENNReal.one_ne_top)
+  rw [tsub_zero] at h
+  exact tendsto_of_tendsto_of_tendsto_of_le_of_le h tendsto_const_nhds
+    (fun k => tsub_le_iff_right.2 (hle k)) hc
 
 /-! ### Probabilities -/
 
@@ -222,21 +239,39 @@ private theorem thm2_real_inter (hH : IsGDLSample M P H) (q : History) (s : Fins
     rw [card_insert_of_notMem ha]
     linear_combination h1
 
+/-- The probability that none of the first `k` families has the history with no event is
+`(1 - p)^k`. -/
+private theorem thm2_real_none (hH : IsGDLSample M P H) (k : ℕ) :
+    P.real (⋂ i ∈ range k, (H i ⁻¹' {M.quiet univ})ᶜ) = (1 - M.condLaw (M.quiet univ)) ^ k := by
+  have := thm2_real_inter hH (M.quiet univ) (range k) ∅ (disjoint_empty_right _)
+  simpa using this
+
+/-- `(1 - p)^k` tends to `0`, since `0 < p`. -/
+private theorem thm2_tendsto_pow (hH : IsGDLSample M P H) :
+    Tendsto (fun k => (1 - M.condLaw (M.quiet univ)) ^ k) atTop (𝓝 0) := by
+  have hp := thm2_condLaw_quiet_pos M
+  have hp1 : 0 ≤ 1 - M.condLaw (M.quiet univ) := by
+    have := thm2_real_none hH 1
+    rw [pow_one] at this
+    rw [← this]
+    exact measureReal_nonneg
+  exact tendsto_pow_atTop_nhds_zero_of_lt_one hp1 (by linarith)
+
+/-- The probability that none of the first `k` families has the history with no event tends to
+`0`. -/
+private theorem thm2_tendsto_none (hH : IsGDLSample M P H) :
+    Tendsto (fun k => P (⋂ i ∈ range k, (H i ⁻¹' {M.quiet univ})ᶜ)) atTop (𝓝 0) := by
+  have h := ENNReal.tendsto_ofReal (thm2_tendsto_pow hH)
+  rw [ENNReal.ofReal_zero] at h
+  refine h.congr fun k => ?_
+  rw [← thm2_real_none hH k, ofReal_measureReal]
+
 /-- **Some family has no event**, almost surely: the probability that none of the first `k`
 families has the history with no event is `(1 - p)^k`, which tends to `0`. -/
 private theorem thm2_ae_exists_quiet (hH : IsGDLSample M P H) :
     ∀ᵐ ω ∂P, ∃ i, H i ω = M.quiet univ := by
   set q := M.quiet univ
-  have hnone : ∀ k, P.real (⋂ i ∈ range k, (H i ⁻¹' {q})ᶜ) = (1 - M.condLaw q) ^ k := by
-    intro k
-    have := thm2_real_inter hH q (range k) ∅ (disjoint_empty_right _)
-    simpa using this
-  have hp := thm2_condLaw_quiet_pos M
-  have hp1 : 0 ≤ 1 - M.condLaw q := by
-    have := hnone 1
-    rw [pow_one] at this
-    rw [← this]
-    exact measureReal_nonneg
+  have hnone := thm2_real_none hH
   rw [ae_iff]
   have hle : ∀ k, P.real {ω | ¬ ∃ i, H i ω = q} ≤ (1 - M.condLaw q) ^ k := by
     intro k
@@ -245,8 +280,7 @@ private theorem thm2_ae_exists_quiet (hH : IsGDLSample M P H) :
     simp only [Set.mem_ofPred_eq, not_exists] at hω
     simp only [Set.mem_iInter, Set.mem_compl_iff, Set.mem_preimage, Set.mem_singleton_iff]
     exact fun i _ => hω i
-  have hlim := tendsto_pow_atTop_nhds_zero_of_lt_one hp1 (by linarith)
-  have h0 : P.real {ω | ¬ ∃ i, H i ω = q} ≤ 0 := ge_of_tendsto' hlim hle
+  have h0 : P.real {ω | ¬ ∃ i, H i ω = q} ≤ 0 := ge_of_tendsto' (thm2_tendsto_pow hH) hle
   exact (measureReal_eq_zero_iff).1 (le_antisymm h0 measureReal_nonneg)
 
 /-- Almost surely, every family has a history of positive probability. -/
@@ -301,20 +335,22 @@ theorem theorem2_returns (M : GDLModel X) {Ω : Type*} [MeasurableSpace Ω] {P :
     [IsProbabilityMeasure P] {H : ℕ → Ω → History} (hH : IsGDLSample M P H) :
     Tendsto (fun k => P {ω | ProReturns (gdlTrees M H k ω) Astral.allBipartitions
       (unroot M.σ.clusters)}) atTop (𝓝 1) := by
-  refine Astral.tendsto_measure_of_ae_eventually ?_
-  filter_upwards [thm2_ae_eventually hH] with ω hω
-  filter_upwards [hω] with k ⟨i₀, hi₀, hpos⟩
-  exact thm2_returns_of M (fun i => (M.prop3 (hpos i)).1) (thm2_uniqueMax M hpos hi₀)
+  -- on the event of Theorem 2, ASTRAL-Pro returns the species tree (Theorem 1)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le (theorem2 M hH) tendsto_const_nhds
+    (fun k => measure_mono_ae ?_) fun k => prob_le_one
+  filter_upwards [thm2_ae_pos hH] with ω hpos hω
+  exact thm2_returns_of M (fun i => (M.prop3 (hpos i)).1) hω
 
 /-- **Restricting to `X`** (`sc:X`). ASTRAL-Pro with the search space of Algorithm 2 is statistically
 consistent under GDL, whatever ASTRAL-III's methods add to `X` and for every tree completion that
 leaves a tree on all the species unchanged: each bipartition of the species tree appears in `X` with
 probability tending to `1`.
 
-The gene tree of a family with no event has no duplication and one gene in each species, so
-`SampleFull` gives the tree itself, the species tree, which the completion leaves unchanged: `X`
-holds every bipartition of the species tree, and the optimum restricted to `X` is the species
-tree. -/
+With probability tending to `1`, the unrooted species tree is the only optimal solution (Theorem 2)
+and some family has no event. The gene tree of that family has no duplication and one gene in each
+species, so `SampleFull` gives the tree itself, the species tree, which the completion leaves
+unchanged: `X` holds every bipartition of the species tree, and ASTRAL-Pro returns the optimum
+restricted to `X` (Theorem 1), which is the species tree. -/
 theorem theorem2_buildX (M : GDLModel X) {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {H : ℕ → Ω → History} (hH : IsGDLSample M P H)
     (𝒳₃ : ℕ → Ω → Finset (Finset (Finset X))) (h𝒳₃ : ∀ k ω, ∀ b ∈ 𝒳₃ k ω, Astral.IsBipartition b)
@@ -322,12 +358,21 @@ theorem theorem2_buildX (M : GDLModel X) {Ω : Type*} [MeasurableSpace Ω] {P : 
     (hc : ∀ t, IsHierarchy t → complete t = t) :
     Tendsto (fun k => P {ω | ProReturns (gdlTrees M H k ω)
       (buildX (gdlTrees M H k ω) (𝒳₃ k ω) complete) (unroot M.σ.clusters)}) atTop (𝓝 1) := by
-  refine Astral.tendsto_measure_of_ae_eventually ?_
-  filter_upwards [thm2_ae_eventually hH] with ω hω
-  filter_upwards [hω] with k ⟨i₀, hi₀, hpos⟩
+  -- on the event of Theorem 2, ASTRAL-Pro returns the species tree unless no family has no event
+  refine thm2_tendsto_one (theorem2 M hH) (thm2_tendsto_none hH)
+    (fun k => (measure_mono_ae ?_).trans (measure_union_le _ _)) fun k => prob_le_one
+  filter_upwards [thm2_ae_pos hH] with ω hpos hω
+  by_cases hnone : ω ∈ ⋂ i ∈ range k, (H i ⁻¹' {M.quiet univ})ᶜ
+  · exact Or.inr hnone
+  refine Or.inl ?_
+  obtain ⟨i₀, hi₀⟩ : ∃ i₀ : Fin k, H i₀ ω = M.quiet univ := by
+    simp only [Set.mem_iInter, Set.mem_compl_iff, Set.mem_preimage, Set.mem_singleton_iff,
+      mem_range, not_forall, not_not] at hnone
+    obtain ⟨i, hi, h⟩ := hnone
+    exact ⟨⟨i, hi⟩, h⟩
   set 𝒢 := gdlTrees M H k ω
+  have hω : ∀ T, IsMLQSTOptimal 𝒢 T ↔ T = unroot M.σ.clusters := hω
   have h𝒢 : ∀ i, (𝒢 i).IsTagged := fun i => (M.prop3 (hpos i)).1
-  have hu : thm2_UniqueMax M 𝒢 := thm2_uniqueMax M hpos hi₀
   have hTs := thm2_isBinaryTree M
   -- the bipartitions of `X`
   have h𝒳 : ∀ b ∈ buildX 𝒢 (𝒳₃ k ω) complete, Astral.IsBipartition b := by
@@ -357,13 +402,10 @@ theorem theorem2_buildX (M : GDLModel X) {Ω : Type*} [MeasurableSpace Ω] {P : 
     have hU := hTs.isUnrootedTree
     refine mem_image.2 ⟨A, mem_filter.2 ⟨hA, hU.nonempty_of_mem hA, ?_⟩, rfl⟩
     exact hU.nonempty_of_mem (compl_mem_unroot.2 hA)
+  -- the optimum restricted to `X` scores as much as the species tree, so it is optimal
   obtain ⟨hex, hopt⟩ := theorem1_restricted 𝒢 h𝒢 h𝒳 ⟨_, hTs, hdraw⟩
-  refine ⟨hex, fun T hT => ?_⟩
-  have hO := hopt T hT
-  by_contra hne
-  have := hu.2 T hO.isBinaryTree hne
-  have := hO.le _ hTs hdraw
-  omega
+  refine ⟨hex, fun T hT => (hω T).1 ⟨(hopt T hT).isBinaryTree, fun T' hT' => ?_⟩⟩
+  exact (((hω _).2 rfl).le T' hT').trans ((hopt T hT).le _ hTs hdraw)
 
 /-- Rerooting on the branch above `C`, or keeping the root when `C` is all the genes. -/
 def GeneTree.rerootOrKeep (G : GeneTree X) (C : Finset (Fin G.m)) : GeneTree X :=
@@ -374,7 +416,9 @@ when each observed gene tree is rerooted on a branch whose upper end and the pat
 root are speciations (Claim 1).
 
 By Claim 1, each rerooted gene tree is a tagged tree with the per-locus scores of the observed gene
-tree, so the objective is the same function of the species tree as for the correct rootings. -/
+tree, so the objective is the same function of the species tree as for the correct rootings. On the
+event of Theorem 2, the unrooted species tree is then the only optimal solution for the rerooted
+trees, and ASTRAL-Pro returns it (Theorem 1). -/
 theorem theorem2_partial_root (M : GDLModel X) {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {H : ℕ → Ω → History} (hH : IsGDLSample M P H)
     (C : ∀ h : History, Finset (Fin (M.obs h).m))
@@ -382,9 +426,10 @@ theorem theorem2_partial_root (M : GDLModel X) {Ω : Type*} [MeasurableSpace Ω]
       ∀ V ∈ (M.obs h).internal, C h ⊂ V → (M.obs h).spec V = true) :
     Tendsto (fun k => P {ω | ProReturns (fun i : Fin k => (M.obs (H i ω)).rerootOrKeep
       (C (H i ω))) Astral.allBipartitions (unroot M.σ.clusters)}) atTop (𝓝 1) := by
-  refine Astral.tendsto_measure_of_ae_eventually ?_
-  filter_upwards [thm2_ae_eventually hH] with ω hω
-  filter_upwards [hω] with k ⟨i₀, hi₀, hpos⟩
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le (theorem2 M hH) tendsto_const_nhds
+    (fun k => measure_mono_ae ?_) fun k => prob_le_one
+  filter_upwards [thm2_ae_pos hH] with ω hpos hω
+  have hω : ∀ T, IsMLQSTOptimal (gdlTrees M H k ω) T ↔ T = unroot M.σ.clusters := hω
   -- each rerooted tree is tagged and has the scores of the observed tree
   have hre : ∀ i : Fin k, ((M.obs (H i ω)).rerootOrKeep (C (H i ω))).IsTagged ∧
       ∀ T, ((M.obs (H i ω)).rerootOrKeep (C (H i ω))).plScore T = (M.obs (H i ω)).plScore T := by
@@ -394,8 +439,8 @@ theorem theorem2_partial_root (M : GDLModel X) {Ω : Type*} [MeasurableSpace Ω]
     split_ifs with hCu
     · exact ⟨hG, fun _ => rfl⟩
     · exact GeneTree.claim1_general hG (hC (H i ω)).1 hCu (hC (H i ω)).2
-  refine thm2_returns_of M (fun i => (hre i).1) (thm2_uniqueMax_congr M (𝒢 := gdlTrees M H k ω)
-    (fun T => ?_) (thm2_uniqueMax M hpos hi₀))
-  exact sum_congr rfl fun i _ => (hre i).2 T
+  refine thm2_returns_of M (fun i => (hre i).1) fun T => ?_
+  rw [thm2_isMLQSTOptimal_congr (𝒢 := gdlTrees M H k ω)
+    (fun T => sum_congr rfl fun i _ => (hre i).2 T), hω]
 
 end AstralPro
