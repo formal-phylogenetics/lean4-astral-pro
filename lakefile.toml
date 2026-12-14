@@ -25,13 +25,13 @@ rev = "a17e78c669d5556d32e2b36f910fc87feedc45fc"
 [[require]]
 name = "Astral"
 git = "https://github.com/formal-phylogenetics/lean4-astral"
-rev = "453397afa0eefdaa97c90135fdc6456ec14335ce"
+rev = "7653289da44010a21c215befe2d715092b89b957"
 
 # ASTRAL-III (Zhang et al. 2018), whose proof of Kane and Tao's bound Claim 3 uses.
 [[require]]
 name = "AstralIII"
 git = "https://github.com/formal-phylogenetics/lean4-astral-iii"
-rev = "07b4947125830bd40ec6e22989754287a207944f"
+rev = "cefa8f41b742dfd7d35b169e4357e59739cc0a40"
 
 [[require]]
 name = "mathlib"

@@ -24,5 +24,5 @@ proved from its theorems.
 
 | Lean | Statement | Proof |
 | --- | --- | --- |
-| [`partitionBound`](PartitionBound.lean) | Kane and Tao 2017, Theorem 1: `#{(A₁, A₂, A) ∈ 𝒜³ : A = A₁ ⊎ A₂} ≤ #𝒜^{3/p}` for every finite family `𝒜` of finite sets | lean4-astral-iii's [`External.KaneTao2017.theorem1`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/07b4947125830bd40ec6e22989754287a207944f/AstralIII/External/KaneTao2017/Theorem1.lean#L29) |
-| [`three_div_p_lt`](PartitionBound.lean) | `3/p < 1.73` | lean4-astral-iii's [`External.KaneTao2017.three_div_p_bounds`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/07b4947125830bd40ec6e22989754287a207944f/AstralIII/External/KaneTao2017/Theorem1.lean#L36), `3/p < 1.726` |
+| [`partitionBound`](PartitionBound.lean) | Kane and Tao 2017, Theorem 1: `#{(A₁, A₂, A) ∈ 𝒜³ : A = A₁ ⊎ A₂} ≤ #𝒜^{3/p}` for every finite family `𝒜` of finite sets | lean4-astral-iii's [`External.KaneTao2017.theorem1`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/cefa8f41b742dfd7d35b169e4357e59739cc0a40/AstralIII/External/KaneTao2017/Theorem1.lean#L29) |
+| [`three_div_p_lt`](PartitionBound.lean) | `3/p < 1.73` | lean4-astral-iii's [`External.KaneTao2017.three_div_p_bounds`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/cefa8f41b742dfd7d35b169e4357e59739cc0a40/AstralIII/External/KaneTao2017/Theorem1.lean#L36), `3/p < 1.726` |
