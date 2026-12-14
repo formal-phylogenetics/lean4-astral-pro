@@ -13,25 +13,25 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Phylogenetics"
 git = "https://github.com/formal-phylogenetics/lean4-phylogenetics"
-rev = "3fcabfd7d191990dda268b0b3968d945b65eb59a"
+rev = "10b63503e039bd264af3d7a6f9b680b67d77fb00"
 
 # The hub of this paper: Species tree estimation.
 [[require]]
 name = "PhyloSpeciesTree"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
-rev = "c32a1e4224166fe645dc0f034291169ad5df224b"
+rev = "a17e78c669d5556d32e2b36f910fc87feedc45fc"
 
 # ASTRAL (Mirarab et al. 2014), which this paper builds on.
 [[require]]
 name = "Astral"
 git = "https://github.com/formal-phylogenetics/lean4-astral"
-rev = "c11115348625d6d5ef6ddac4ccaf24526cc93424"
+rev = "453397afa0eefdaa97c90135fdc6456ec14335ce"
 
 # ASTRAL-III (Zhang et al. 2018), whose proof of Kane and Tao's bound Claim 3 uses.
 [[require]]
 name = "AstralIII"
 git = "https://github.com/formal-phylogenetics/lean4-astral-iii"
-rev = "64b5db1545fe9bb508dac85e3374bb55623073c3"
+rev = "07b4947125830bd40ec6e22989754287a207944f"
 
 [[require]]
 name = "mathlib"
