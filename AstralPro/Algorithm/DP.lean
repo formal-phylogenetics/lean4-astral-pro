@@ -66,90 +66,6 @@ variable {W : Finset X → Finset X → Finset X → ℝ} {𝒞 : Finset (Finset
 
 /-! ### The weight of a tree with two subtrees -/
 
-private theorem dp_childClusters_eq_of_forall {R R' : Finset (Finset X)} {U : Finset X}
-    (hR' : R' ⊆ R) (h : ∀ V ∈ R, V ⊂ U → V ∈ R') : childClusters R U = childClusters R' U := by
-  ext V
-  simp only [mem_childClusters]
-  constructor
-  · rintro ⟨hV, hVU, hmax⟩
-    exact ⟨h V hV hVU, hVU, fun C hC => hmax C (hR' hC)⟩
-  · rintro ⟨hV, hVU, hmax⟩
-    exact ⟨hR' hV, hVU, fun C hC hVC hCU => hmax C (h C hC hCU) hVC hCU⟩
-
-omit [Fintype X] in
-private theorem dp_ssubset_union_left_of {A B : Finset X} (hB : B.Nonempty) (hAB : Disjoint A B) :
-    A ⊂ A ∪ B := by
-  obtain ⟨x, hx⟩ := hB
-  exact (ssubset_iff_of_subset subset_union_left).2
-    ⟨x, mem_union_right _ hx, fun hxA => disjoint_left.1 hAB hxA hx⟩
-
-/-- Below a node of the left subtree, a tree and its left subtree have the same children. -/
-private theorem dp_childClusters_insert_left {A B T : Finset X} {RA RB : Finset (Finset X)}
-    (hRA : IsBinaryClusterTree 𝒞 A RA) (hRB : IsBinaryClusterTree 𝒞 B RB) (hAB : Disjoint A B)
-    (hT : A ⊆ T) {U : Finset X} (hU : U ∈ RA) :
-    childClusters (insert T (RA ∪ RB)) U = childClusters RA U := by
-  refine dp_childClusters_eq_of_forall
-    (fun V hV => mem_insert_of_mem (mem_union_left _ hV)) fun V hV hVU => ?_
-  have hUA := hRA.subset U hU
-  rcases mem_insert.1 hV with rfl | hV
-  · exact absurd (hVU.trans_subset hUA) (not_ssubset_of_subset hT)
-  · rcases mem_union.1 hV with hV | hV
-    · exact hV
-    · obtain ⟨x, hx⟩ := hRB.nonempty V hV
-      exact absurd (hRB.subset V hV hx) (disjoint_left.1 hAB (hUA (hVU.subset hx)))
-
-/-- Below a node of the right subtree, a tree and its right subtree have the same children. -/
-private theorem dp_childClusters_insert_right {A B T : Finset X} {RA RB : Finset (Finset X)}
-    (hRA : IsBinaryClusterTree 𝒞 A RA) (hRB : IsBinaryClusterTree 𝒞 B RB) (hAB : Disjoint A B)
-    (hT : B ⊆ T) {U : Finset X} (hU : U ∈ RB) :
-    childClusters (insert T (RA ∪ RB)) U = childClusters RB U := by
-  rw [union_comm RA RB]
-  exact dp_childClusters_insert_left hRB hRA hAB.symm hT hU
-
-/-- The children of the root of a tree are the roots of its two subtrees. -/
-private theorem dp_childClusters_node {A B : Finset X} {RA RB : Finset (Finset X)}
-    (hRA : IsBinaryClusterTree 𝒞 A RA) (hRB : IsBinaryClusterTree 𝒞 B RB) (hAB : Disjoint A B) :
-    childClusters (insert (A ∪ B) (RA ∪ RB)) (A ∪ B) = {A, B} := by
-  have hAne := hRA.nonempty A hRA.self_mem
-  have hBne := hRB.nonempty B hRB.self_mem
-  have hAT := dp_ssubset_union_left_of hBne hAB
-  have hBT : B ⊂ A ∪ B := union_comm A B ▸ dp_ssubset_union_left_of hAne hAB.symm
-  have hAm : A ∈ insert (A ∪ B) (RA ∪ RB) := mem_insert_of_mem (mem_union_left _ hRA.self_mem)
-  have hBm : B ∈ insert (A ∪ B) (RA ∪ RB) := mem_insert_of_mem (mem_union_right _ hRB.self_mem)
-  ext V
-  rw [mem_childClusters]
-  constructor
-  · rintro ⟨hV, hVT, hmax⟩
-    rcases mem_insert.1 hV with rfl | hV
-    · exact absurd hVT (ssubset_irrefl _)
-    · rcases mem_union.1 hV with hV | hV
-      · have hVA : V = A := by
-          by_contra hne
-          exact hmax A hAm (ssubset_of_subset_of_ne (hRA.subset V hV) hne) hAT
-        simp [hVA]
-      · have hVB : V = B := by
-          by_contra hne
-          exact hmax B hBm (ssubset_of_subset_of_ne (hRB.subset V hV) hne) hBT
-        simp [hVB]
-  · intro hV
-    rcases mem_insert.1 hV with rfl | hV
-    · refine ⟨hAm, hAT, fun W hW hVW hWT => ?_⟩
-      rcases mem_insert.1 hW with rfl | hW
-      · exact ssubset_irrefl _ hWT
-      · rcases mem_union.1 hW with hW | hW
-        · exact not_subset_of_ssubset hVW (hRA.subset W hW)
-        · obtain ⟨x, hx⟩ := hAne
-          exact disjoint_left.1 hAB hx (hRB.subset W hW (hVW.subset hx))
-    · rw [mem_singleton] at hV
-      subst hV
-      refine ⟨hBm, hBT, fun W hW hVW hWT => ?_⟩
-      rcases mem_insert.1 hW with rfl | hW
-      · exact ssubset_irrefl _ hWT
-      · rcases mem_union.1 hW with hW | hW
-        · obtain ⟨x, hx⟩ := hBne
-          exact disjoint_left.1 hAB (hRA.subset W hW (hVW.subset hx)) hx
-        · exact not_subset_of_ssubset hVW (hRB.subset W hW)
-
 /-- The weight of a node depends only on its children. -/
 private theorem dp_nodeWeight_congr {R R' : Finset (Finset X)} {U : Finset X}
     (h : childClusters R U = childClusters R' U) : dpNodeWeight W R U = dpNodeWeight W R' U := by
@@ -176,8 +92,8 @@ private theorem dp_treeWeight_node (hW : ∀ A B C, W A B C = W B A C) {A B : Fi
   have hnot : A ∪ B ∉ RA ∪ RB := by
     intro hm
     rcases mem_union.1 hm with hm | hm
-    · exact not_subset_of_ssubset (dp_ssubset_union_left_of hBne hAB) (hRA.subset _ hm)
-    · have hBT : B ⊂ A ∪ B := union_comm A B ▸ dp_ssubset_union_left_of hAne hAB.symm
+    · exact not_subset_of_ssubset (hRB.ssubset_union_left hAB) (hRA.subset _ hm)
+    · have hBT : B ⊂ A ∪ B := hRA.ssubset_union_right hAB
       exact not_subset_of_ssubset hBT (hRB.subset _ hm)
   have hdisj : Disjoint RA RB := disjoint_left.2 fun U hUA hUB => by
     obtain ⟨x, hx⟩ := hRA.nonempty U hUA
@@ -188,11 +104,11 @@ private theorem dp_treeWeight_node (hW : ∀ A B C, W A B C = W B A C) {A B : Fi
     exact disjoint_left.1 hAB hx hx
   unfold dpTreeWeight
   rw [sum_insert hnot, sum_union hdisj,
-    dp_nodeWeight_pair hW hne hAB (dp_childClusters_node hRA hRB hAB),
+    dp_nodeWeight_pair hW hne hAB (hRA.childClusters_node hRB hAB),
     sum_congr rfl fun U hU => dp_nodeWeight_congr (W := W)
-      (dp_childClusters_insert_left hRA hRB hAB subset_union_left hU),
+      (hRA.childClusters_insert_left hRB hAB subset_union_left hU),
     sum_congr rfl fun U hU => dp_nodeWeight_congr (W := W)
-      (dp_childClusters_insert_right hRA hRB hAB subset_union_right hU)]
+      (hRA.childClusters_insert_right hRB hAB subset_union_right hU)]
   ring
 
 private theorem dp_treeWeight_leaf (x : X) : dpTreeWeight W {{x}} = 0 := by
@@ -234,7 +150,7 @@ private theorem dp_coe_treeWeight_le (hW : ∀ A B C, W A B C = W B A C) {C : Fi
       omega
     have hsd : (A ∪ B) \ A = B := union_sdiff_cancel_left hAB
     have hmem : A ∈ astralSplits 𝒞 (A ∪ B) :=
-      mem_filter.2 ⟨hA, hAne, dp_ssubset_union_left_of hBne hAB, by rwa [hsd]⟩
+      mem_filter.2 ⟨hA, hAne, hRB.ssubset_union_left hAB, by rwa [hsd]⟩
     rw [dp_treeWeight_node hW hRA hRB hAB, dp_value_of_card_ne_one hcard]
     refine le_trans ?_ (le_sup hmem)
     simp only [hsd]
@@ -337,7 +253,7 @@ theorem isDPTraceback_of_eq (hW : ∀ A B C, W A B C = W B A C) {C : Finset X}
       omega
     have hsd : (A ∪ B) \ A = B := union_sdiff_cancel_left hAB
     have hmem : A ∈ astralSplits 𝒞 (A ∪ B) :=
-      mem_filter.2 ⟨hA, hAne, dp_ssubset_union_left_of hBne hAB, by rwa [hsd]⟩
+      mem_filter.2 ⟨hA, hAne, hRB.ssubset_union_left hAB, by rwa [hsd]⟩
     have hw := dp_treeWeight_node hW hRA hRB hAB
     -- `V(A) + V(B) + W ≤ V(A ∪ B)`, the weight of the tree, with `weight(R_A) ≤ V(A)` and
     -- `weight(R_B) ≤ V(B)`: all are equalities

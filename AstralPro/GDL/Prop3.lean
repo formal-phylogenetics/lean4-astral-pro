@@ -104,7 +104,7 @@ private theorem prop3_matches_of_cherry {G : GeneTree X} (hG : IsHierarchy G.clu
   set Q : Finset (Fin G.m) := {a, b, c, d}
   have hsQ : G.species Q = {G.label a, G.label b, G.label c, G.label d} := by
     simp [Q, GeneTree.species, image_insert]
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four (hsQ ▸ hs)
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four (hsQ ▸ hs)
   have hQ4 : #Q = 4 := by
     have h1 : #(G.species Q) ≤ #Q := card_image_le
     have h2 : #Q ≤ 4 := card_le_four
@@ -347,7 +347,7 @@ theorem prop3_of_isReconciled {G : GeneTree X} (hG : G.IsTagged) {σ : Finset (F
         Or.inl (htrace _ (by rw [hr]; simp))⟩
     · exact ⟨a, b, c, d, hQ, htrace _ (by rw [hr]; simp),
         Or.inr (htrace _ (by rw [hr]; simp))⟩
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four hQ4
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hQ4
   have hmemQ : ∀ {C : Finset (Fin G.m)} {T : Finset (Fin G.m)}, C ∩ {a, b, c, d} = T →
       ∀ x ∈ ({a, b, c, d} : Finset (Fin G.m)), (x ∈ C ↔ x ∈ T) := by
     rintro C T rfl x hx
