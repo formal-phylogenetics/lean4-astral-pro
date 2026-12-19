@@ -18,11 +18,10 @@ clusters with `A = A₁ ⊎ A₂`; Kane and Tao's Theorem 1 bounds that number b
 ## In Lean
 
 The ASTRAL-III paper, with Kane and Tao's theorem, is formalized in
-[lean4-astral-iii](https://github.com/formal-phylogenetics/lean4-astral-iii), which this repository
-requires, and Kane and Tao's paper in
-[lean4-kane2017](https://github.com/formal-phylogenetics/lean4-kane2017), which lean4-astral-iii
-requires. The statements below are over Kane and Tao's exponent and triples as lean4-kane2017 defines
-them ([`Kane2017.p`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/057a30e64855518c77f7f508cade7ebdd8273089/Kane2017/Section1/Defs.lean#L28), [`Kane2017.partitionTriples`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/057a30e64855518c77f7f508cade7ebdd8273089/Kane2017/Section1/Defs.lean#L32)): the bound is
+[lean4-astral-iii](https://github.com/formal-phylogenetics/lean4-astral-iii), and Kane and Tao's
+paper in [lean4-kane2017](https://github.com/formal-phylogenetics/lean4-kane2017); this repository
+requires both. The statements below are over Kane and Tao's exponent and triples as lean4-kane2017
+defines them ([`Kane2017.p`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/057a30e64855518c77f7f508cade7ebdd8273089/Kane2017/Section1/Defs.lean#L28), [`Kane2017.partitionTriples`](https://github.com/formal-phylogenetics/lean4-kane2017/blob/057a30e64855518c77f7f508cade7ebdd8273089/Kane2017/Section1/Defs.lean#L32)): the bound is
 lean4-astral-iii's result (`External.KaneTao2017`), and the value of the exponent is lean4-kane2017's.
 
 | Lean | Statement | Proof |

@@ -1,6 +1,7 @@
 module
 
 public import AstralIII.External.KaneTao2017.Theorem1
+public import Kane2017.Section1.Theorem1
 
 /-!
 # The bound on partitioning clusters behind ASTRAL-III's running time
@@ -13,11 +14,11 @@ dynamic program by the number of triples `(A₁, A₂, A)` of clusters of `X* �
 Claim 3 cites this argument ("identical to that provided for ASTRAL-III ... and follows from results
 of Kane and Tao (2017)").
 
-The ASTRAL-III paper is formalized in lean4-astral-iii, which this repository requires, and Kane and
-Tao's paper in lean4-kane2017, which lean4-astral-iii requires. The statements below are over Kane
-and Tao's exponent `p` and triples as lean4-kane2017 defines them (`Kane2017.p`,
-`Kane2017.partitionTriples`): the bound is lean4-astral-iii's `External.KaneTao2017.theorem1`, and
-the value of the exponent comes from lean4-kane2017's `Kane2017.three_div_p_bounds`.
+The ASTRAL-III paper is formalized in lean4-astral-iii and Kane and Tao's paper in lean4-kane2017,
+both of which this repository requires. The statements below are over Kane and Tao's exponent `p`
+and triples as lean4-kane2017 defines them (`Kane2017.p`, `Kane2017.partitionTriples`): the bound is
+lean4-astral-iii's `External.KaneTao2017.theorem1`, and the value of the exponent comes from
+lean4-kane2017's `Kane2017.three_div_p_bounds`.
 -/
 
 @[expose] public section

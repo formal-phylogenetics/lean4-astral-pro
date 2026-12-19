@@ -39,6 +39,13 @@ name = "AstralIII"
 git = "https://github.com/formal-phylogenetics/lean4-astral-iii"
 rev = "b59d821ca072f4f6a90497c02d399cd7c0b30f4f"
 
+# Kane and Tao 2017 (A bound on partitioning clusters), whose exponent p and triples state the
+# bound that Claim 3 uses, and whose bounds on 3/p give the exponent of Claim 3.
+[[require]]
+name = "Kane2017"
+git = "https://github.com/formal-phylogenetics/lean4-kane2017"
+rev = "057a30e64855518c77f7f508cade7ebdd8273089"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"

@@ -103,8 +103,9 @@ proof of its Theorem 1); see [REPORT.md](docs/AstralPro/REPORT.md), Section 7.
 | [lean4-phylo-astral](https://github.com/formal-phylogenetics/lean4-phylo-astral) (`PhyloAstral`) | the library of ASTRAL and the methods built on it: the local posterior probability of a branch (Sayyari, Mirarab 2016), for Definition 8 |
 | [lean4-astral](https://github.com/formal-phylogenetics/lean4-astral) (`Astral`) | ASTRAL (Mirarab et al. 2014): MQSST, its score, the nodes of unrooted trees, its Theorem 2, and the NP-hardness of MQSST |
 | [lean4-astral-iii](https://github.com/formal-phylogenetics/lean4-astral-iii) (`AstralIII`) | ASTRAL-III (Zhang et al. 2018): Kane and Tao's bound on partitioning clusters, for Claim 3 |
+| [lean4-kane2017](https://github.com/formal-phylogenetics/lean4-kane2017) (`Kane2017`) | Kane and Tao (2017): the exponent `p` and the triples of the bound that Claim 3 uses, and the bounds on `3/p` that give Claim 3's exponent |
 | [lean4-allman2011](https://github.com/formal-phylogenetics/lean4-allman2011), [lean4-complexity](https://github.com/vltanh/lean4-complexity), [cslib-frontier](https://github.com/cslib-community/cslib-frontier) | through lean4-astral: the multispecies coalescent, Cyclic Ordering and polynomial time |
-| [lean4-astral-ii](https://github.com/formal-phylogenetics/lean4-astral-ii) (`AstralII`), [lean4-kane2017](https://github.com/formal-phylogenetics/lean4-kane2017) (`Kane2017`) | through lean4-astral-iii: ASTRAL-II (Mirarab, Warnow 2015), and Kane and Tao's paper (2017), whose exponent `p` and triples state the bound that Claim 3 uses, and whose bounds on `3/p` give Claim 3's exponent |
+| [lean4-astral-ii](https://github.com/formal-phylogenetics/lean4-astral-ii) (`AstralII`) | through lean4-astral-iii: ASTRAL-II (Mirarab, Warnow 2015) |
 
 ## Palomar
 
