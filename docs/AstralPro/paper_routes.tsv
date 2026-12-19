@@ -5,7 +5,8 @@
 # assigned here and appears in the docstrings of the Lean results. Claims in running text have labels named after their
 # place (`mm:` the notations of Materials and Methods, `res:` the Results, `sc:` the section on statistical consistency,
 # `alg1:`, `alg2:` the algorithms, `fig1:`, `fig7:` the figure captions, `disc:` the Discussion). A claim that the paper
-# asserts without an argument has 0 in the third column. Results of other repositories carry their prefix.
+# asserts without an argument has 0 in the third column. Results of other repositories carry their prefix, except a
+# theorem that the proofs use as its repository states it, which carries the label that its docstring names.
 def1	definition	0
 def2	definition	0
 def3	definition	0
@@ -27,7 +28,7 @@ prop2	proposition	1
 def5:missing	claim	0
 lemma1	lemma	1	prop1
 lemma2	lemma	1
-lemma3	lemma	1	astral:supp:lemma1
+lemma3	lemma	1	supp:lemma1
 lemma4	lemma	1	lemma1,lemma2,lemma3
 thm1	theorem	1	lemma4
 thm1:all-trees	claim	0	thm1
@@ -77,8 +78,9 @@ fig7:classes-xy	example	0
 fig7:w-spec	example	0
 disc:tags	claim	0
 disc:root	claim	0
-# Results of lean4-astral (Mirarab et al. 2014) that the proofs use, restated in AstralPro/External/Mirarab2014/.
-astral:supp:lemma1	lemma	0
+# Results of lean4-astral (Mirarab et al. 2014) that the proofs use: Lemma 1 of its supplement, lean4-astral's theorem,
+# with the label of its row in lean4-astral's routes, and Theorem 2, restated in lean4-astral-iii.
+supp:lemma1	lemma	0
 astral:thm2	theorem	0
 # Lafond and Scornavacca's theorem (2019, Theorem 1), formalized in lean4-astral, restated in
 # AstralPro/External/LafondScornavacca2019/.

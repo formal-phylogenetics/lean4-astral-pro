@@ -17,14 +17,14 @@ Supplementary Material. The paper `astral` of the catalog of lean4-phylo-species
 
 ## In Lean
 
+Lemma 3's proof uses Lemma 1 as lean4-astral states it.
 [lean4-astral-iii](https://github.com/formal-phylogenetics/lean4-astral-iii), which this repository
-requires, and [lean4-astral-ii](https://github.com/formal-phylogenetics/lean4-astral-ii), which
-lean4-astral-iii requires, restate these results in ASTRAL's terms, in the namespace
-`External.Mirarab2014`, each proved from lean4-astral's theorem. Declaration names are global, so this
-repository uses their statements, through lean4-astral-iii's module
+requires, restates Theorem 2 in ASTRAL's terms, in the namespace `External.Mirarab2014`, proved from
+lean4-astral's theorem. Declaration names are global, so this repository uses that statement,
+through lean4-astral-iii's module
 [`AstralIII.External.Mirarab2014.Results`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/b59d821ca072f4f6a90497c02d399cd7c0b30f4f/AstralIII/External/Mirarab2014/Results.lean).
 
-| Lean | Statement | Restated in | Proved from |
+| Lean | Statement | Stated in | Proved from |
 | --- | --- | --- | --- |
-| [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/7862af86188b7bb9f061f5ed0caae790e7c87aed/AstralII/External/Mirarab2014/Tripartitions.lean#L35) | a quartet tree displayed by an unrooted tree maps to exactly two of its nodes (`astral:supp:lemma1`); Lemma 3's proof uses it for a binary tree | lean4-astral-ii | [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Tripartitions.lean#L168) |
+| [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Tripartitions.lean#L168) | a quartet tree displayed by an unrooted tree maps to exactly two of its nodes (`supp:lemma1` of lean4-astral's routes); Lemma 3's proof uses it for a binary tree | lean4-astral | the supplement's argument |
 | [`External.Mirarab2014.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/b59d821ca072f4f6a90497c02d399cd7c0b30f4f/AstralIII/External/Mirarab2014/Results.lean#L44) | ASTRAL run exactly is statistically consistent under the multispecies coalescent (`astral:thm2`) | lean4-astral-iii | [`Astral.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Theorem2.lean#L300) |

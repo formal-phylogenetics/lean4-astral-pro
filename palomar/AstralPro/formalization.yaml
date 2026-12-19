@@ -58,7 +58,7 @@ sources:
     type: "article"
     location: "Bioinformatics 30(17) (2014) i541-i548, https://doi.org/10.1093/bioinformatics/btu462"
     relationship: "background"
-    note: "Supplement Lemma 1 (a quartet tree maps to exactly two nodes) and Theorem 2 (consistency under the multispecies coalescent), restated in the namespace External.Mirarab2014 by the formalizations of ASTRAL-II and ASTRAL-III in this collection, which this repository uses through lean4-astral-iii, and proved from the formalization of that paper, lean4-astral."
+    note: "Supplement Lemma 1 (a quartet tree maps to exactly two nodes), as the formalization of that paper in this collection, lean4-astral, which this repository requires, states it (Astral.lemma1), and Theorem 2 (consistency under the multispecies coalescent), restated in the namespace External.Mirarab2014 by the formalization of ASTRAL-III in this collection, which this repository requires, and proved from lean4-astral."
   - title: "On the Weighted Quartet Consensus problem"
     authors:
       - "Manuel Lafond"

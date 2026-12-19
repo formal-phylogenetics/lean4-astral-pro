@@ -3,7 +3,6 @@ module
 public import AstralPro.Score.Lemma2
 public import AstralPro.Score.AnchorLCA
 public import Astral.Approach.Tripartitions
-public import AstralIII.External.Mirarab2014.Results
 
 /-!
 # Lemmas 3 and 4: the weights `w_pro` add up to the per-locus quartet score
@@ -536,7 +535,7 @@ theorem lemma3 (hG : G.IsTagged) {T : Finset (Finset X)} (hT : IsBinaryTree T)
   obtain ⟨x₁, x₂, -, hxe⟩ := card_eq_two.1 hx2
   obtain ⟨y₁, y₂, -, hye⟩ := card_eq_two.1 hsx2
   -- Mirarab et al. 2014: exactly two nodes `u'`, `v'` of `T` imply the quartet tree
-  obtain ⟨u', v', -, hf, hsu, hsv⟩ := External.Mirarab2014.lemma1 hT.isUnrootedTree hd
+  obtain ⟨u', v', -, hf, hsu, hsv⟩ := Astral.lemma1 hT.isUnrootedTree hd
     (x₁ := x₁) (x₂ := x₂) (y₁ := y₁) (y₂ := y₂) (by rw [← hxe]; exact mem_insert_self _ _)
     (by rw [← hye]; exact mem_insert_of_mem (mem_singleton_self _))
     (by rw [← hxe, ← hye]; exact hne)
