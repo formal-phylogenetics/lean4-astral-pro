@@ -21,17 +21,23 @@ name = "PhyloSpeciesTree"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
 rev = "6be69a39744ff9ba30fc134e18789378dd3ad454"
 
+# The library lean4-phylo-astral, which this paper uses: ASTRAL and the methods built on it.
+[[require]]
+name = "PhyloAstral"
+git = "https://github.com/formal-phylogenetics/lean4-phylo-astral"
+rev = "9f4fce8967142ce568d8c8abc0f677708145a2fe"
+
 # ASTRAL (Mirarab et al. 2014), which this paper builds on.
 [[require]]
 name = "Astral"
 git = "https://github.com/formal-phylogenetics/lean4-astral"
-rev = "d68d0b0231e9543312c152d9680689a1b6442fc6"
+rev = "318df7cf88593066f667bf8f1f00092baa461201"
 
 # ASTRAL-III (Zhang et al. 2018), whose proof of Kane and Tao's bound Claim 3 uses.
 [[require]]
 name = "AstralIII"
 git = "https://github.com/formal-phylogenetics/lean4-astral-iii"
-rev = "ff1b48679db83679cfa9cd3a42717c4ae5e28fe8"
+rev = "a01d5dc5432a90136c9fb70feb3ea62be1a51447"
 
 [[require]]
 name = "mathlib"

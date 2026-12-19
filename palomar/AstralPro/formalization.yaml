@@ -100,7 +100,10 @@ sources:
 related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
     relationship: "dependency"
-    note: "Hierarchies, unrooted trees, quartet trees, and ASTRAL's recursion for quartet weights, which the formalization generalizes to any symmetric weight of tripartitions."
+    note: "Hierarchies, unrooted trees, quartet trees, and the recursion over allowed clusters for any weight of tripartitions, with its backtracking and its correctness for a weight symmetric in its first two parts, which ASTRAL-Pro runs with its weight w_pro."
+  - id: "https://github.com/formal-phylogenetics/lean4-phylo-astral"
+    relationship: "dependency"
+    note: "The library of ASTRAL and the methods built on it: the local posterior probability of a branch of Sayyari and Mirarab (2016), which Definition 8 is proved equal to."
   - id: "https://github.com/formal-phylogenetics/lean4-astral"
     relationship: "dependency"
     note: "The formalization of ASTRAL (Mirarab et al. 2014), which proves the results of ASTRAL that ASTRAL-Pro's proofs use, including the NP-hardness of MQSST."

@@ -38,7 +38,7 @@ the collection rooted at
 | Proposition 3 and Theorem 2 (consistency under GDL, with Algorithm 2's `X`, with partially correct rootings) | Proved, with the GDL model built here |
 | "Statistical Consistency": MLQST is NP-hard; consistency without duplication under the MSC | Proved |
 | Figures 1 and 7, the dependence of the score on rooting and tagging, the failures of Algorithm 1 | Proved |
-| Definition 8 (local posterior probability) | Defined; the paper claims no property |
+| Definition 8 (local posterior probability) | Defined, and proved equal to the local posterior probability of Sayyari and Mirarab (2016); the paper claims no property |
 | Experiments | Not mathematical claims |
 
 ## Main results
@@ -48,18 +48,18 @@ The theorems marked ✓ are compared with their statements in the Challenge
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
-| Proposition 1 ✓ | [`AstralPro.GeneTree.prop1`](AstralPro/Score/Quartets.lean#L1022) | Equivalent SQs (same species, same anchor LCA) have the same tree on species. |
-| Lemma 2 ✓ | [`AstralPro.GeneTree.lemma2`](AstralPro/Score/Lemma2.lean#L1201) | At a speciation node `w`, the number of SQ classes mapped from left to a tripartition `P` is `QI_pro(P, M_w)`, formula (3). |
+| Proposition 1 ✓ | [`AstralPro.GeneTree.prop1`](AstralPro/Score/Quartets.lean#L1012) | Equivalent SQs (same species, same anchor LCA) have the same tree on species. |
+| Lemma 2 ✓ | [`AstralPro.GeneTree.lemma2`](AstralPro/Score/Lemma2.lean#L1181) | At a speciation node `w`, the number of SQ classes mapped from left to a tripartition `P` is `QI_pro(P, M_w)`, formula (3). |
 | Lemma 4 ✓ | [`AstralPro.lemma4`](AstralPro/Score/Lemmas.lean#L749) | The per-locus quartet score of a binary species tree is the sum of `w_pro` over its nodes. |
 | Theorem 1 ✓ | [`AstralPro.theorem1`](AstralPro/Algorithm/Theorem1.lean#L206) | With all bipartitions, ASTRAL-Pro returns a tree, and every tree it can return, whatever the rule for breaking ties, solves MLQST. |
 | Theorem 1, over all trees ✓ | [`AstralPro.theorem1_all_trees`](AstralPro/Algorithm/Theorem1.lean#L234) | It scores at least as much as every unrooted tree, binary or not. |
-| Claim 1 ✓ | [`AstralPro.GeneTree.claim1`](AstralPro/Rooting/Claim1.lean#L1037) | Rerooting along a path of speciations keeps the tagged tree valid and its per-locus score. |
+| Claim 1 ✓ | [`AstralPro.GeneTree.claim1`](AstralPro/Rooting/Claim1.lean#L1021) | Rerooting along a path of speciations keeps the tagged tree valid and its per-locus score. |
 | Claim 2 | [`AstralPro.claim2`](AstralPro/Algorithm/Claim2.lean#L414) | With only speciations and every species present, ASTRAL-Pro and ASTRAL return the same trees. |
 | Claim 3 | [`AstralPro.claim3`](AstralPro/Algorithm/RunningTime.lean#L91) | At most `D · (2\|X\| + 1)^1.73` evaluations of `QI_pro`. |
 | Proposition 3 ✓ | [`AstralPro.GDLModel.prop3`](AstralPro/GDL/Prop3.lean#L1266) | Under GDL, every SQ of a correctly rooted and tagged gene tree has the topology of the species tree. |
 | Theorem 2 ✓ | [`AstralPro.theorem2`](AstralPro/GDL/Theorem2.lean#L327), [`AstralPro.theorem2_returns`](AstralPro/GDL/Theorem2.lean#L338) | Under GDL, the probability that the species tree is the only solution of MLQST, and that ASTRAL-Pro returns it, tends to 1. |
 | "Restricting to `X`" | [`AstralPro.theorem2_buildX`](AstralPro/GDL/Theorem2.lean#L358) | The same with the search space of Algorithm 2. |
-| NP-hardness | [`AstralPro.mlqst_npHard`](AstralPro/Hardness.lean#L284) | The decision version of MLQST is NP-hard. |
+| NP-hardness | [`AstralPro.mlqst_npHard`](AstralPro/Hardness.lean#L253) | The decision version of MLQST is NP-hard. |
 
 The Challenge also compares [`AstralProChallenge.hasSum_condLaw`](palomar/AstralPro/Challenge.lean#L652) (the GDL law is a probability
 distribution), [`AstralProChallenge.law_quiet`](palomar/AstralPro/Challenge.lean#L657) (the probability of no duplication and no loss is
@@ -98,12 +98,13 @@ proof of its Theorem 1); see [REPORT.md](docs/AstralPro/REPORT.md), Section 7.
 
 | Library | Provides |
 | --- | --- |
-| [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) (`Phylogenetics`) | hierarchies and unrooted trees, quartet trees, ASTRAL's recursion for quartet weights, counts of clusters |
+| [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics) (`Phylogenetics`) | hierarchies and unrooted trees, quartet trees, the recursion over allowed clusters for any weight of tripartitions, the restriction of a rooted tree to a set of leaves, counts of clusters |
 | [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree) (`PhyloSpeciesTree`) | the hub's library |
+| [lean4-phylo-astral](https://github.com/formal-phylogenetics/lean4-phylo-astral) (`PhyloAstral`) | the library of ASTRAL and the methods built on it: the local posterior probability of a branch (Sayyari, Mirarab 2016), for Definition 8 |
 | [lean4-astral](https://github.com/formal-phylogenetics/lean4-astral) (`Astral`) | ASTRAL (Mirarab et al. 2014): MQSST, its score, the nodes of unrooted trees, its Theorem 2, and the NP-hardness of MQSST |
 | [lean4-astral-iii](https://github.com/formal-phylogenetics/lean4-astral-iii) (`AstralIII`) | ASTRAL-III (Zhang et al. 2018): Kane and Tao's bound on partitioning clusters and its exponent, for Claim 3 |
 | [lean4-allman2011](https://github.com/formal-phylogenetics/lean4-allman2011), [lean4-complexity](https://github.com/vltanh/lean4-complexity), [cslib-frontier](https://github.com/cslib-community/cslib-frontier) | through lean4-astral: the multispecies coalescent, Cyclic Ordering and polynomial time |
-| [lean4-astral-ii](https://github.com/formal-phylogenetics/lean4-astral-ii) (`AstralII`) | through lean4-astral-iii: ASTRAL-II (Mirarab, Warnow 2015) |
+| [lean4-astral-ii](https://github.com/formal-phylogenetics/lean4-astral-ii) (`AstralII`), [lean4-kane2017](https://github.com/formal-phylogenetics/lean4-kane2017) (`Kane2017`) | through lean4-astral-iii: ASTRAL-II (Mirarab, Warnow 2015), and Kane and Tao's paper (2017), whose exponent `p` and triples state the bound that Claim 3 uses |
 
 ## Palomar
 

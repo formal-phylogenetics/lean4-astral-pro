@@ -335,7 +335,7 @@ theorem prop3_of_isReconciled {G : GeneTree X} (hG : G.IsTagged) {σ : Finset (F
     rw [hρ.leaf] at this
     exact this (mem_singleton_self _)
   obtain ⟨hQ4, hs4, hspec⟩ := hQ
-  have htrace : ∀ T ∈ G.restrict Q, ∃ C ∈ G.clusters, C ∩ Q = T := fun T hT => by
+  have htrace : ∀ T ∈ traceForest Q G.clusters, ∃ C ∈ G.clusters, C ∩ Q = T := fun T hT => by
     obtain ⟨C, hC, hCT⟩ := mem_image.1 hT
     exact ⟨C, (mem_filter.1 hC).1, hCT⟩
   -- `Ω(G|Q)` has the topology `ab|cd`: unbalanced, `(((a, b), c), d)`, or balanced

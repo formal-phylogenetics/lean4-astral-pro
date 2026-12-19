@@ -435,7 +435,7 @@ private theorem lemma2_lca_mem_anchors (hG : G.IsTagged) {Q : Finset (Fin G.m)} 
 least two and not all of `Q`, and form a cluster of `G|Q`. -/
 private theorem lemma2_anchor_trace (hG : G.IsTagged) {U Q : Finset (Fin G.m)}
     (hU : U ∈ G.anchors Q) :
-    lca G.clusters (U ∩ Q) = U ∧ U ∩ Q ∈ G.restrict Q ∧ U ∩ Q ≠ Q ∧ 2 ≤ #(U ∩ Q) := by
+    lca G.clusters (U ∩ Q) = U ∧ U ∩ Q ∈ traceForest Q G.clusters ∧ U ∩ Q ≠ Q ∧ 2 ≤ #(U ∩ Q) := by
   have hH := lemma2_hier hG
   obtain ⟨hUc, -, h2, hch, hQU⟩ := mem_filter.1 hU
   obtain ⟨hL, hR, hdisj, -⟩ := lemma2_node hG hUc h2
@@ -486,26 +486,6 @@ private theorem lemma2_not_postBefore_right_left (hG : G.IsTagged) {w u v : Fins
       exact disjoint_left.1 hdisj (hvW hy) (hv hy)
     · exact (mem_sdiff.1 (huW hx)).2 (h ((mem_childClusters.1 hL).2.1.subset (hu hx)))
     · exact (mem_sdiff.1 (h ((mem_childClusters.1 hR).2.1.subset (hv hy)))).2 (hvW hy)
-
-/-- Four elements of a set with four elements are pairwise distinct. -/
-private theorem lemma2_ne_of_card_four {α : Type*} [DecidableEq α] {p q r s : α}
-    (h : #({p, q, r, s} : Finset α) = 4) :
-    p ≠ q ∧ p ≠ r ∧ p ≠ s ∧ q ≠ r ∧ q ≠ s ∧ r ≠ s := by
-  have h1 : p ∉ ({q, r, s} : Finset α) := fun hp => by
-    rw [insert_eq_of_mem hp] at h
-    have := card_le_three (a := q) (b := r) (c := s)
-    omega
-  rw [card_insert_of_notMem h1] at h
-  have h2 : q ∉ ({r, s} : Finset α) := fun hq => by
-    rw [insert_eq_of_mem hq] at h
-    have := card_le_two (a := r) (b := s)
-    omega
-  rw [card_insert_of_notMem h2] at h
-  have h3 : r ∉ ({s} : Finset α) := fun hr => by
-    rw [insert_eq_of_mem hr] at h
-    simp at h
-  simp only [mem_insert, mem_singleton, not_or] at h1 h2 h3
-  exact ⟨h1.1, h1.2.1, h1.2.2, h2.1, h2.2, h3⟩
 
 /-- `{a, b, c, d} = {c, d, a, b}`. -/
 private theorem lemma2_swap_pairs {α : Type*} [DecidableEq α] (a b c d : α) :
@@ -582,7 +562,7 @@ private theorem lemma2_mapsLeft_balanced (hG : G.IsTagged) {w : Finset (Fin G.m)
   have hLw := (mem_childClusters.1 hL).2.1.subset
   have hRw := (mem_childClusters.1 hR).2.1.subset
   have hQ4 := lemma2_card_four h4
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := lemma2_ne_of_card_four hQ4
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hQ4
   have haQ : a ∈ ({a, b, c, d} : Finset (Fin G.m)) := by simp
   have hbQ : b ∈ ({a, b, c, d} : Finset (Fin G.m)) := by simp
   have hcQ : c ∈ ({a, b, c, d} : Finset (Fin G.m)) := by simp
@@ -679,7 +659,7 @@ private theorem lemma2_mapsLeft_unbalanced (hG : G.IsTagged) {w : Finset (Fin G.
   have hC₁w := (mem_childClusters.1 hC₁).2.1
   have hC₂w := (mem_childClusters.1 hC₂).2.1.subset
   have hQ4 := lemma2_card_four h4
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := lemma2_ne_of_card_four hQ4
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hQ4
   have haQ : a ∈ ({a, b, c, d} : Finset (Fin G.m)) := by simp
   have hbQ : b ∈ ({a, b, c, d} : Finset (Fin G.m)) := by simp
   have hcQ : c ∈ ({a, b, c, d} : Finset (Fin G.m)) := by simp
@@ -776,7 +756,7 @@ private theorem lemma2_shape (hG : G.IsTagged) {w : Finset (Fin G.m)} (hw : w �
   have hlabel : ∀ g ∈ Q ∩ u', G.label g ∈ B := fun g hg => hBsub (mem_image_of_mem _ hg)
   rcases topologies hG hQ4 with ⟨-, a, b, c, d, rfl, hres⟩ | ⟨-, a, b, c, d, rfl, hres⟩
   · -- the unbalanced topology `(((a, b), c), d)`
-    obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := lemma2_ne_of_card_four hQ4
+    obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hQ4
     have htr : ∀ U ∈ G.anchors {a, b, c, d},
         U = lca G.clusters {a, b} ∨ U = lca G.clusters {a, b, c} := by
       intro U hU
@@ -875,7 +855,7 @@ private theorem lemma2_shape (hG : G.IsTagged) {w : Finset (Fin G.m)} (hw : w �
         rw [hvw] at hsub
         exact absurd hsub (not_subset_of_ssubset hRw)
   · -- the balanced topology `((a, b), (c, d))`
-    obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := lemma2_ne_of_card_four hQ4
+    obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hQ4
     have htr : ∀ U ∈ G.anchors {a, b, c, d},
         (U = lca G.clusters {a, b} ∧ U ∩ {a, b, c, d} = {a, b}) ∨
           (U = lca G.clusters {c, d} ∧ U ∩ {a, b, c, d} = {c, d}) := by
@@ -1051,7 +1031,7 @@ private theorem lemma2_exists_cfgOf (hG : G.IsTagged) {w : Finset (Fin G.m)}
   have hcan := h.2.2.1
   obtain ⟨a, b, c, d, rfl, ⟨B, hB, haB, hbB⟩, hshape⟩ := lemma2_shape hG hw hw2 h
   rw [lemma2_species_four] at h4 hcan ⊢
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := lemma2_ne_of_card_four h4
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h4
   obtain ⟨i, rfl⟩ := lemma2_mem_parts.1 hB
   obtain ⟨j, hj⟩ := lemma2_cover hP (G.label c)
   obtain ⟨k, hk⟩ := lemma2_cover hP (G.label d)

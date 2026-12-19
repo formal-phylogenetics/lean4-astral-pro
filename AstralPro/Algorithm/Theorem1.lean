@@ -30,7 +30,7 @@ tree that backtracking produces from the recursion with the weight `w_pro` over 
 `X*`, for some rule for breaking ties. -/
 def IsProOutput {k : ℕ} (𝒢 : Fin k → GeneTree X) (𝒳 : Finset (Finset (Finset X)))
     (T : Finset (Finset X)) : Prop :=
-  ∃ R, IsDPTraceback (wPro 𝒢) (Astral.sides 𝒳) univ R ∧ T = unroot R
+  ∃ R, IsClusterTraceback (wPro 𝒢) (Astral.sides 𝒳) univ R ∧ T = unroot R
 
 /-- ASTRAL-Pro returns `T`: it returns a tree, and every tree it can return is `T`, whatever the rule
 for breaking ties. -/
@@ -129,7 +129,7 @@ private theorem dp_matches_of_subset {G : GeneTree X} (hG : G.IsTagged) {T T' : 
   obtain ⟨hQ4, hs4, -⟩ := hQ
   -- a node of `G` holds exactly two genes `a`, `b` of `Q`
   obtain ⟨a, b, ⟨c, d, hQe⟩, hab⟩ : ∃ a b, (∃ c d, Q = {a, b, c, d}) ∧
-      ({a, b} : Finset (Fin G.m)) ∈ G.restrict Q := by
+      ({a, b} : Finset (Fin G.m)) ∈ traceForest Q G.clusters := by
     rcases GeneTree.topologies hG hQ4 with ⟨-, a, b, c, d, hQe, hr⟩ | ⟨-, a, b, c, d, hQe, hr⟩
     · exact ⟨a, b, ⟨c, d, hQe⟩, by rw [hr]; simp⟩
     · exact ⟨a, b, ⟨c, d, hQe⟩, by rw [hr]; simp⟩
@@ -176,7 +176,7 @@ private theorem dp_plScore_le_of_subset {k : ℕ} (𝒢 : Fin k → GeneTree X)
 bipartitions. By Lemma 4, the per-locus quartet score of a binary tree drawing its bipartitions from
 `𝒳` is the weight that the recursion with `w_pro` gives each of its rootings, and these rootings are
 the binary rooted trees with clusters in `X*`; the recursion maximizes this weight
-(`dpValue_spec`). -/
+(`clusterValue_spec`). -/
 private theorem dp_isMLQSTOptimalIn {k : ℕ} (𝒢 : Fin k → GeneTree X) (h𝒢 : ∀ i, (𝒢 i).IsTagged)
     {𝒳 : Finset (Finset (Finset X))} (h𝒳 : ∀ b ∈ 𝒳, Astral.IsBipartition b)
     (hfeas : ∃ T, IsBinaryTree T ∧ Astral.DrawsFrom T 𝒳) :
@@ -186,7 +186,7 @@ private theorem dp_isMLQSTOptimalIn {k : ℕ} (𝒢 : Fin k → GeneTree X) (h�
   obtain ⟨T₀, hT₀, hd₀⟩ := hfeas
   obtain ⟨H₀, hH₀, -⟩ :=
     hT₀.exists_isBinaryClusterTree ((Astral.drawsFrom_iff_subset_sides h𝒳).1 hd₀)
-  obtain ⟨⟨R₀, hR₀⟩, hspec⟩ := dpValue_spec (wPro_comm 𝒢) ⟨H₀, hH₀⟩
+  obtain ⟨⟨R₀, hR₀⟩, hspec⟩ := clusterValue_spec (wPro_comm 𝒢) ⟨H₀, hH₀⟩
   refine ⟨⟨_, R₀, hR₀, rfl⟩, ?_⟩
   rintro T ⟨R, hR, rfl⟩
   obtain ⟨hRt, -, hmax⟩ := hspec R hR

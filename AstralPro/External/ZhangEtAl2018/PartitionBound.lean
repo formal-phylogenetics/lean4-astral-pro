@@ -14,27 +14,28 @@ Claim 3 cites this argument ("identical to that provided for ASTRAL-III ... and 
 of Kane and Tao (2017)").
 
 The ASTRAL-III paper is formalized in lean4-astral-iii, which this repository requires. The
-statements below are its results, over its `p` and `partitionTriples`
-(`External.KaneTao2017`), and are proved from its theorems.
+statements below are its results (`External.KaneTao2017`), over Kane and Tao's exponent `p` and
+triples as lean4-kane2017 defines them (`Kane2017.p`, `Kane2017.partitionTriples`), and are proved
+from its theorems.
 -/
 
 @[expose] public section
 
 namespace External.ZhangEtAl2018
 
-open Finset External.KaneTao2017
+open Finset
 
 /-- **Kane and Tao 2017, Theorem 1** (`astral-iii:kanetao:thm1`), as ASTRAL-III's running-time
 argument uses it: for every finite family `𝒜` of finite sets, the number of triples
 `(A₁, A₂, A) ∈ 𝒜³` with `A = A₁ ⊎ A₂` is at most `|𝒜|^{3/p}`. lean4-astral-iii's
 `External.KaneTao2017.theorem1`. -/
 theorem partitionBound {α : Type*} [DecidableEq α] (𝒜 : Finset (Finset α)) :
-    (#(partitionTriples 𝒜) : ℝ) ≤ (#𝒜 : ℝ) ^ (3 / p) :=
-  theorem1 𝒜
+    (#(Kane2017.partitionTriples 𝒜) : ℝ) ≤ (#𝒜 : ℝ) ^ (3 / Kane2017.p) :=
+  External.KaneTao2017.theorem1 𝒜
 
 /-- `3/p < 1.73` (`astral-iii:kanetao:exponent`), the exponent of Claim 3: lean4-astral-iii's
 `External.KaneTao2017.three_div_p_bounds` gives `3/p < 1.726`. -/
-theorem three_div_p_lt : 3 / p < 1.73 :=
-  three_div_p_bounds.2.1.trans (by norm_num)
+theorem three_div_p_lt : 3 / Kane2017.p < 1.73 :=
+  External.KaneTao2017.three_div_p_bounds.2.1.trans (by norm_num)
 
 end External.ZhangEtAl2018

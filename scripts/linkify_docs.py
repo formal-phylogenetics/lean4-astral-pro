@@ -88,11 +88,13 @@ PRIVATE = ('notes',)
 LIBRARIES = {
     'Phylogenetics': 'https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/',
     'PhyloSpeciesTree': 'https://github.com/formal-phylogenetics/lean4-phylo-species-tree/blob/',
+    'PhyloAstral': 'https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/',
     'Astral': 'https://github.com/formal-phylogenetics/lean4-astral/blob/',
     'Allman2011': 'https://github.com/formal-phylogenetics/lean4-allman2011/blob/',
     'Complexity': 'https://github.com/vltanh/lean4-complexity/blob/',
     'AstralII': 'https://github.com/formal-phylogenetics/lean4-astral-ii/blob/',
     'AstralIII': 'https://github.com/formal-phylogenetics/lean4-astral-iii/blob/',
+    'Kane2017': 'https://github.com/formal-phylogenetics/lean4-kane2017/blob/',
 }
 # ---------------------------------------------------------------------------------------------
 

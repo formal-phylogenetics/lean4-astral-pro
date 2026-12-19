@@ -15,7 +15,7 @@ is the node of the unrooted tree with parts the two children of `U` and `S \ U`
 of the unrooted tree, by Lemma 4 (`dpTreeWeight_eq_plScore`).
 
 The results of backtracking are exactly the binary trees with clusters in `𝒞` of largest weight
-(`isDPTraceback_iff`, from `dpValue_spec` and `isDPTraceback_of_eq`).
+(`isDPTraceback_iff`, from `clusterValue_spec` and `isClusterTraceback_of_eq`).
 -/
 
 @[expose] public noncomputable section
@@ -58,7 +58,8 @@ children of `U` and `S \ U`. -/
 theorem dpNodeWeight_eq_wProNode {k : ℕ} (𝒢 : Fin k → GeneTree X)
     {R : Finset (Finset X)} (hH : IsHierarchy R)
     (hbin : ∀ A ∈ R, 2 ≤ #A → #(childClusters R A) = 2) {U : Finset X} (hU : U ∈ R)
-    (h2 : 2 ≤ #U) : dpNodeWeight (wPro 𝒢) R U = wProNode 𝒢 (insert Uᶜ (childClusters R U)) := by
+    (h2 : 2 ≤ #U) :
+    clusterNodeWeight (wPro 𝒢) R U = wProNode 𝒢 (insert Uᶜ (childClusters R U)) := by
   obtain ⟨A, B, hAB, hch⟩ := card_eq_two.1 (hbin U hU h2)
   have hA : A ∈ childClusters R U := hch ▸ mem_insert_self _ _
   have hB : B ∈ childClusters R U := hch ▸ by simp
@@ -73,7 +74,7 @@ theorem dpNodeWeight_eq_wProNode {k : ℕ} (𝒢 : Fin k → GeneTree X)
   obtain ⟨b, hb⟩ := hH.2.2.1 B (mem_childClusters.1 hB).1
   have hAc : A ≠ Uᶜ := fun e => mem_compl.1 (e ▸ ha) (hAU.subset ha)
   have hBc : B ≠ Uᶜ := fun e => mem_compl.1 (e ▸ hb) (hBU.subset hb)
-  unfold dpNodeWeight
+  unfold clusterNodeWeight
   rw [hch, sum_pair hAB, insert_comm Uᶜ A {B}, pair_comm Uᶜ B, wProNode_eq 𝒢 hAB hAc hBc]
   subst hcov
   rw [union_sdiff_cancel_left hd, union_sdiff_cancel_right hd, wPro_comm 𝒢 B A]
@@ -85,14 +86,14 @@ theorem dpNodeWeight_eq_wProNode {k : ℕ} (𝒢 : Fin k → GeneTree X)
 is the node of the unrooted tree with parts the two children of `U` and `S \ U`. -/
 theorem dpTreeWeight_eq_sum_vertices {k : ℕ} (𝒢 : Fin k → GeneTree X)
     {𝒞 R : Finset (Finset X)} (hR : IsBinaryClusterTree 𝒞 univ R) :
-    dpTreeWeight (wPro 𝒢) R = ∑ P ∈ Astral.vertices (unroot R), wProNode 𝒢 P := by
+    clusterTreeWeight (wPro 𝒢) R = ∑ P ∈ Astral.vertices (unroot R), wProNode 𝒢 P := by
   classical
   have hH := hR.isHierarchy
   have hbin := hR.binary
-  have hroot : dpNodeWeight (wPro 𝒢) R univ = 0 := by
-    unfold dpNodeWeight
+  have hroot : clusterNodeWeight (wPro 𝒢) R univ = 0 := by
+    unfold clusterNodeWeight
     rw [compl_univ, sum_eq_zero fun A _ => wPro_empty 𝒢 _ _, zero_div]
-  have hleaf : ∀ U ∈ R.erase univ, dpNodeWeight (wPro 𝒢) R U ≠ 0 → 2 ≤ #U := by
+  have hleaf : ∀ U ∈ R.erase univ, clusterNodeWeight (wPro 𝒢) R U ≠ 0 → 2 ≤ #U := by
     intro U hU hne
     by_contra h2
     apply hne
@@ -102,9 +103,9 @@ theorem dpTreeWeight_eq_sum_vertices {k : ℕ} (𝒢 : Fin k → GeneTree X)
       have h1 := card_lt_card hVU
       have h0 := card_pos.2 (hH.2.2.1 V hVR)
       omega
-    unfold dpNodeWeight
+    unfold clusterNodeWeight
     rw [hc, sum_empty, zero_div]
-  unfold dpTreeWeight
+  unfold clusterTreeWeight
   rw [← add_sum_erase R _ hR.self_mem, hroot, zero_add, ← sum_filter_of_ne hleaf]
   refine sum_bij (fun U _ => insert Uᶜ (childClusters R U)) ?_ ?_ ?_ ?_
   · intro U hU
@@ -148,13 +149,13 @@ recursion with `w_pro` gives a binary rooted tree `R` on all the species is the 
 score of its unrooted tree, by Lemma 4. -/
 theorem dpTreeWeight_eq_plScore {k : ℕ} (𝒢 : Fin k → GeneTree X) (h𝒢 : ∀ i, (𝒢 i).IsTagged)
     {𝒞 R : Finset (Finset X)} (hR : IsBinaryClusterTree 𝒞 univ R) :
-    dpTreeWeight (wPro 𝒢) R = plScore 𝒢 (unroot R) := by
+    clusterTreeWeight (wPro 𝒢) R = plScore 𝒢 (unroot R) := by
   rw [lemma4 𝒢 h𝒢 hR.isBinaryTree_unroot, dpTreeWeight_eq_sum_vertices 𝒢 hR]
 
 /-- What backtracking produces is a binary tree with clusters in `𝒞`. -/
 theorem isBinaryClusterTree_of_isDPTraceback {W : Finset X → Finset X → Finset X → ℝ}
     {𝒞 : Finset (Finset X)} {C : Finset X} {R : Finset (Finset X)}
-    (h : IsDPTraceback W 𝒞 C R) : IsBinaryClusterTree 𝒞 C R := by
+    (h : IsClusterTraceback W 𝒞 C R) : IsBinaryClusterTree 𝒞 C R := by
   induction h with
   | leaf x => exact .leaf x
   | @node C A R₁ R₂ hA _ _ ih₁ ih₂ =>
@@ -167,17 +168,18 @@ are exactly the binary trees with clusters in `𝒞` of largest weight. -/
 theorem isDPTraceback_iff {W : Finset X → Finset X → Finset X → ℝ}
     (hW : ∀ A B C, W A B C = W B A C) {𝒞 : Finset (Finset X)} {C : Finset X}
     {R : Finset (Finset X)} :
-    IsDPTraceback W 𝒞 C R ↔ IsBinaryClusterTree 𝒞 C R ∧
-      ∀ R', IsBinaryClusterTree 𝒞 C R' → dpTreeWeight W R' ≤ dpTreeWeight W R := by
+    IsClusterTraceback W 𝒞 C R ↔ IsBinaryClusterTree 𝒞 C R ∧
+      ∀ R', IsBinaryClusterTree 𝒞 C R' → clusterTreeWeight W R' ≤ clusterTreeWeight W R := by
   constructor
   · intro h
-    obtain ⟨-, hspec⟩ := dpValue_spec hW ⟨R, isBinaryClusterTree_of_isDPTraceback h⟩
+    obtain ⟨-, hspec⟩ := clusterValue_spec hW ⟨R, isBinaryClusterTree_of_isDPTraceback h⟩
     obtain ⟨hR, -, hmax⟩ := hspec R h
     exact ⟨hR, hmax⟩
   · rintro ⟨hR, hmax⟩
-    obtain ⟨⟨R₀, h₀⟩, hspec⟩ := dpValue_spec hW ⟨R, hR⟩
+    obtain ⟨⟨R₀, h₀⟩, hspec⟩ := clusterValue_spec hW ⟨R, hR⟩
     obtain ⟨hR₀, hval, hmax₀⟩ := hspec R₀ h₀
-    have he : dpTreeWeight W R = dpTreeWeight W R₀ := le_antisymm (hmax₀ R hR) (hmax R₀ hR₀)
-    exact isDPTraceback_of_eq hW hR (by rw [hval, he])
+    have he : clusterTreeWeight W R = clusterTreeWeight W R₀ :=
+      le_antisymm (hmax₀ R hR) (hmax R₀ hR₀)
+    exact isClusterTraceback_of_eq hW hR (by rw [hval, he])
 
 end AstralPro

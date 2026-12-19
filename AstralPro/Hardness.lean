@@ -68,37 +68,6 @@ def mlqst : Set MLQSTInstance :=
     (∀ i, (𝒢 i).IsTagged ∧ Encodes x.1 x.2.1[(i : ℕ)] (𝒢 i)) ∧
       ∃ T : Finset (Finset (Fin x.1)), IsBinaryTree T ∧ x.2.2 ≤ plScore 𝒢 T}
 
-/-! ### The rooting of a binary unrooted tree on the pendant edge of a species -/
-
-section Rooting
-
-variable {X : Type*} [Fintype X] [DecidableEq X]
-
-/-- The rooting at the taxon `r` is the rooting on the pendant edge of `r`. -/
-private theorem hard_rootedAt_eq {T : Finset (Finset X)} (hT : IsSplitFamily T) (r : X) :
-    rootedAt T r = counts_reroot T {r} := by
-  ext C
-  rw [mem_rootedAt, counts_mem_reroot]
-  constructor
-  · rintro (h | rfl | ⟨hC, hr⟩)
-    · exact Or.inl h
-    · exact Or.inr ⟨hT.singleton_mem r, Or.inl subset_rfl⟩
-    · exact Or.inr ⟨hC, Or.inr fun x hx => mem_compl.2 fun h => hr (mem_singleton.1 h ▸ hx)⟩
-  · rintro (h | ⟨hC, h | h⟩)
-    · exact Or.inl h
-    · exact Or.inr (Or.inl ((subset_singleton_iff.1 h).resolve_left (hT.nonempty C hC).ne_empty))
-    · exact Or.inr (Or.inr ⟨hC, fun hr => mem_compl.1 (h hr) (mem_singleton_self r)⟩)
-
-/-- The rooting of a binary unrooted tree at a taxon is a rooted binary tree. -/
-private theorem hard_isBinaryHierarchy_rootedAt {T : Finset (Finset X)} (hT : IsBinaryTree T)
-    (hX : 2 ≤ Fintype.card X) (r : X) : IsBinaryHierarchy (rootedAt T r) := by
-  obtain ⟨H, hH, rfl⟩ := isBinaryTree_iff.1 hT
-  have hS : IsSplitFamily (unroot H) := isSplitFamily_unroot hH.1 hX
-  rw [hard_rootedAt_eq hS]
-  exact (counts_reroot_spec hH hX (hS.singleton_mem r)).1
-
-end Rooting
-
 /-! ### The rooted gene trees of an instance of MQSST -/
 
 open Astral
@@ -172,7 +141,7 @@ private theorem hard_rooted_spec {n : ℕ} (hn : 2 ≤ n) {t : List (List ℕ)}
     (hard_rooted n t).IsTagged ∧ Encodes n (hard_rootData n t) (hard_rooted n t) := by
   have hbin : IsBinaryHierarchy (hard_clusters n t) := by
     rw [hard_clusters_eq hn hT.isUnrootedTree]
-    exact hard_isBinaryHierarchy_rootedAt hT (by simpa using hn) _
+    exact hT.isBinaryHierarchy_rootedAt (by simpa using hn) _
   have hleft : ∀ U ∈ hard_clusters n t, 2 ≤ #U →
       hard_left (hard_clusters n t) U ∈ childClusters (hard_clusters n t) U := by
     intro U hU h2

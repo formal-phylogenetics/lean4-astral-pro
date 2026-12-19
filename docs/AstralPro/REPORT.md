@@ -63,11 +63,11 @@ Status of the formalization:
 
 | Result | Where the paper uses it | Source | Theorem in `External/` | Argument |
 | --- | --- | --- | --- | --- |
-| A quartet tree displayed by a binary unrooted tree maps to exactly two of its nodes | Proof of Lemma 3: "there exist exactly two tripartitions `P¹` and `P²` in `P(S)` that imply a quartet topology that matches `Ω(G\|Q)`" | Mirarab et al. 2014, Supplement, Lemma 1 | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/614a4704ab4166b1e9354a87864225c6f8700995/AstralII/External/Mirarab2014/Tripartitions.lean#L35), restated in lean4-astral-ii, which this repository requires through lean4-astral-iii, for every unrooted tree | lean4-astral's [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/Tripartitions.lean#L168), which follows the source's argument |
-| ASTRAL run exactly is statistically consistent under the multispecies coalescent | "Statistical Consistency": "ASTRAL-Pro is also statistically consistent in absence of duplication" | Mirarab et al. 2014, Theorem 2 | [`External.Mirarab2014.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/ff1b48679db83679cfa9cd3a42717c4ae5e28fe8/AstralIII/External/Mirarab2014/Results.lean#L44), restated in lean4-astral-iii | lean4-astral's [`Astral.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/Theorem2.lean#L332) |
+| A quartet tree displayed by a binary unrooted tree maps to exactly two of its nodes | Proof of Lemma 3: "there exist exactly two tripartitions `P¹` and `P²` in `P(S)` that imply a quartet topology that matches `Ω(G\|Q)`" | Mirarab et al. 2014, Supplement, Lemma 1 | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/7862af86188b7bb9f061f5ed0caae790e7c87aed/AstralII/External/Mirarab2014/Tripartitions.lean#L35), restated in lean4-astral-ii, which this repository requires through lean4-astral-iii, for every unrooted tree | lean4-astral's [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Tripartitions.lean#L168), which follows the source's argument |
+| ASTRAL run exactly is statistically consistent under the multispecies coalescent | "Statistical Consistency": "ASTRAL-Pro is also statistically consistent in absence of duplication" | Mirarab et al. 2014, Theorem 2 | [`External.Mirarab2014.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/a01d5dc5432a90136c9fb70feb3ea62be1a51447/AstralIII/External/Mirarab2014/Results.lean#L44), restated in lean4-astral-iii | lean4-astral's [`Astral.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Theorem2.lean#L300) |
 | MQSST is NP-hard, on instances whose gene trees are binary | "Thus, like the MQSST, the MLQST is NP-hard (Lafond and Scornavacca 2019)" | M. Lafond, C. Scornavacca, Theor. Comput. Sci. 769 (2019) 1-17, Theorem 1, stated for binary input trees, as lean4-astral formalizes it | [`External.LafondScornavacca2019.mqsst_npHard_binary`](../../AstralPro/External/LafondScornavacca2019/NPHard.lean#L73) | lean4-astral's reduction from Cyclic Ordering (Lafond and Scornavacca's construction, its correctness, its computation in polynomial time, here with the number of species in unary) and Galil and Megiddo's NP-completeness of Cyclic Ordering, in lean4-complexity |
-| The number of triples `(A₁, A₂, A)` of a finite family `𝒜` of sets with `A = A₁ ⊎ A₂` is at most `\|𝒜\|^{3/p}` | Claim 3: "by an argument that is identical to that provided for ASTRAL-III ... and follows from results of Kane and Tao (2017)" | D. Kane, T. Tao, Electron. J. Combin. 24(2) (2017) P2.31, Theorem 1, as C. Zhang, M. Rabiee, E. Sayyari, S. Mirarab, BMC Bioinformatics 19 (2018) 153 (ASTRAL-III) use it | [`External.ZhangEtAl2018.partitionBound`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L31) | lean4-astral-iii's [`External.KaneTao2017.theorem1`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/ff1b48679db83679cfa9cd3a42717c4ae5e28fe8/AstralIII/External/KaneTao2017/Theorem1.lean#L29): Kane and Tao's argument (Theorem 1 from their convolution estimate, proved by induction on the dimension), except their one-dimensional inequality, which lean4-astral-iii proves by another argument |
-| `3/p < 1.73` for `p = log₃(27/4)` | Claim 3's exponent | Kane, Tao 2017 (through ASTRAL-III) | [`External.ZhangEtAl2018.three_div_p_lt`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L37) | lean4-astral-iii's [`External.KaneTao2017.three_div_p_bounds`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/ff1b48679db83679cfa9cd3a42717c4ae5e28fe8/AstralIII/External/KaneTao2017/Theorem1.lean#L36), `3/p < 1.726` |
+| The number of triples `(A₁, A₂, A)` of a finite family `𝒜` of sets with `A = A₁ ⊎ A₂` is at most `\|𝒜\|^{3/p}` | Claim 3: "by an argument that is identical to that provided for ASTRAL-III ... and follows from results of Kane and Tao (2017)" | D. Kane, T. Tao, Electron. J. Combin. 24(2) (2017) P2.31, Theorem 1, as C. Zhang, M. Rabiee, E. Sayyari, S. Mirarab, BMC Bioinformatics 19 (2018) 153 (ASTRAL-III) use it | [`External.ZhangEtAl2018.partitionBound`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L32) | lean4-astral-iii's [`External.KaneTao2017.theorem1`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/a01d5dc5432a90136c9fb70feb3ea62be1a51447/AstralIII/External/KaneTao2017/Theorem1.lean#L30): Kane and Tao's argument (Theorem 1 from their convolution estimate, proved by induction on the dimension), except their one-dimensional inequality, which lean4-astral-iii proves by another argument |
+| `3/p < 1.73` for `p = log₃(27/4)` | Claim 3's exponent | Kane, Tao 2017 (through ASTRAL-III) | [`External.ZhangEtAl2018.three_div_p_lt`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L38) | lean4-astral-iii's [`External.KaneTao2017.three_div_p_bounds`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/a01d5dc5432a90136c9fb70feb3ea62be1a51447/AstralIII/External/KaneTao2017/Theorem1.lean#L37), `3/p < 1.726` |
 
 ### The model of gene duplication and loss
 
@@ -88,7 +88,7 @@ with at most `n` nested duplications on an edge of length `t` misses `1` by at m
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| A binary unrooted tree is determined by its quartet trees | Theorem 2 (the step added for E5) | `Phylogenetics` (lean4-phylogenetics), through lean4-astral's [`Astral.score_lt_of_margin`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/Theorem2.lean#L179) |
+| A binary unrooted tree is determined by its quartet trees | Theorem 2 (the step added for E5) | `Phylogenetics` (lean4-phylogenetics), through lean4-astral's [`Astral.score_lt_of_margin`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Theorem2.lean#L182) |
 | Independent events: the probability that none of `k` independent families has no event is `(1 - p)ᵏ` | Theorem 2 | [`AstralPro.theorem2`](../../AstralPro/GDL/Theorem2.lean#L327), from the product formula of [`IsGDLSample`](../../palomar/AstralPro/Challenge.lean#L526) |
 | Independent copies of a random history exist | Theorem 2's model | `MeasureTheory.Measure.infinitePi` (Mathlib), in [`AstralPro.exists_isGDLSample`](../../AstralPro/GDL/Law.lean#L679) |
 | A rooted binary tree with `m` leaves has `m - 1` internal nodes, and a binary unrooted tree `2m - 3` edges | Claim 3, Algorithms 1 and 2 | [`Phylogenetics.counts_card_eq`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Hierarchy/Counts.lean#L132), [`Phylogenetics.counts_card_unroot`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Hierarchy/Counts.lean#L216) (lean4-phylogenetics) |
@@ -98,7 +98,7 @@ with at most `n` nested duplications on an edge of length `t` misses `1` by at m
 | Cited result | Where | Verdict |
 | --- | --- | --- |
 | Mirarab et al. 2014, Lemma 1 of the supplement | Proof of Lemma 3 | Correct. |
-| Mirarab et al. 2014, the dynamic program | Theorem 1: "the argument is identical to that of ASTRAL" | Correct: the argument uses only that the weight of a binary tree is the sum of the weights of its tripartitions, for a weight symmetric in its first two parts, which `w_pro` is. The formalization runs the root library's argument for quartet weights with any such weight ([`AstralPro.dpValue_spec`](../../AstralPro/Algorithm/DP.lean#L213), [`AstralPro.isDPTraceback_of_eq`](../../AstralPro/Algorithm/DP.lean#L239)). |
+| Mirarab et al. 2014, the dynamic program | Theorem 1: "the argument is identical to that of ASTRAL" | Correct: the argument uses only that the weight of a binary tree is the sum of the weights of its tripartitions, for a weight symmetric in its first two parts, which `w_pro` is. The formalization uses the root library's recursion for any such weight, proved correct by the argument for quartet weights ([`Phylogenetics.clusterValue_spec`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L1437), [`Phylogenetics.isClusterTraceback_of_eq`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L1461)). |
 | Mirarab et al. 2014, Theorem 2 | Consistency in the absence of duplication | Correct, for a binary species tree, as ASTRAL's theorem needs (the formalization of ASTRAL records that its Theorem 2 needs a binary species tree). |
 | Lafond, Scornavacca 2019, Theorem 1 | NP-hardness of MLQST | Correct. They state the theorem for binary input trees ("we will focus on the particular case where the input trees are all binary"), on one common set of species, so with every node tagged a speciation their instances are instances of MLQST with the same objective (Claim 2's sketch). |
 | Kane, Tao 2017, through ASTRAL-III | Claim 3 | Applied as ASTRAL-III does: the work of the recursion is bounded by the number of partition triples of `X* ∪ {S}`, and the bound gives `O(D\|X\|^{1.73})`. |
@@ -172,8 +172,8 @@ Both hold. The anchor LCA of a quartet holds all its genes but at most one; in t
 `d̃` is outside `u₁ ⊇ w` by the paper's species argument, so the other three are below `w`. In the
 balanced case, if a gene `d''` of `Q₂` were outside `w`, `Q₂` would be unbalanced at `w`, and the
 unbalanced case applied to `Q₂` would put no gene of the species of `d''` below `w`, while `Q₁` has
-one there. Proved in [`AstralPro.GeneTree.quartets_equivalent`](../../AstralPro/Score/Quartets.lean#L869), from which [`AstralPro.GeneTree.prop1`](../../AstralPro/Score/Quartets.lean#L1022)
-and [`AstralPro.GeneTree.lemma1`](../../AstralPro/Score/Quartets.lean#L1102) follow.
+one there. Proved in [`AstralPro.GeneTree.quartets_equivalent`](../../AstralPro/Score/Quartets.lean#L859), from which [`AstralPro.GeneTree.prop1`](../../AstralPro/Score/Quartets.lean#L1012)
+and [`AstralPro.GeneTree.lemma1`](../../AstralPro/Score/Quartets.lean#L1092) follow.
 
 ### E7. Lemma 2's count
 
@@ -184,7 +184,7 @@ count of the distinct species sets `α_G(Q)` needs three facts that the proof do
 whose least common ancestor with `w` is a speciation has a species outside `α_G(w)`); every
 configuration of species is `α_G(Q)` for some quartet `Q` mapped from left to `P` at `w`; and
 distinct configurations give distinct species sets. All three hold, and the formula is right
-([`AstralPro.GeneTree.lemma2`](../../AstralPro/Score/Lemma2.lean#L1201)).
+([`AstralPro.GeneTree.lemma2`](../../AstralPro/Score/Lemma2.lean#L1181)).
 
 ### E8. Lemma 1's proof: its first sentence
 
@@ -194,7 +194,7 @@ includes `P` must match the gene tree topology for `Q₁`." As written this is f
 `Ω(G|Q₁) = ab|cd`, the tripartition `{α(a), α(c)} | {α(b)} | {α(d)}` can anchor `Q₁`, and every
 species tree with this node displays `α(a)α(c)|α(b)α(d)`. The proof does not use the sentence: its
 points (i) to (iii) check the conditions of Definition 7 directly, and Lemma 1 holds
-([`AstralPro.GeneTree.lemma1`](../../AstralPro/Score/Quartets.lean#L1102)).
+([`AstralPro.GeneTree.lemma1`](../../AstralPro/Score/Quartets.lean#L1092)).
 
 ### E9. Lemmas 3 and 4: "can anchor" and "implies the topology"
 
@@ -233,8 +233,8 @@ speciation, since every node on the path is a speciation and so the species on t
 new node are disjoint; the SQs are the same, since a least common ancestor changes only for a set of
 genes that meets two of the regions cut out by the path, and is then a speciation in both rootings;
 and two SQs on the same species have the same anchor LCA in one rooting exactly when they do in the
-other. Proved in [`AstralPro.GeneTree.claim1_classes`](../../AstralPro/Rooting/Claim1.lean#L990), from which [`AstralPro.GeneTree.claim1_general`](../../AstralPro/Rooting/Claim1.lean#L1027) and
-[`AstralPro.GeneTree.claim1`](../../AstralPro/Rooting/Claim1.lean#L1037) follow (the module's docstring gives the argument).
+other. Proved in [`AstralPro.GeneTree.claim1_classes`](../../AstralPro/Rooting/Claim1.lean#L974), from which [`AstralPro.GeneTree.claim1_general`](../../AstralPro/Rooting/Claim1.lean#L1011) and
+[`AstralPro.GeneTree.claim1`](../../AstralPro/Rooting/Claim1.lean#L1021) follow (the module's docstring gives the argument).
 
 ### E12. Numbering of Definition 7's conditions in the proof of Lemma 3
 
@@ -256,7 +256,7 @@ None. Every statement of the paper is true as printed, under the readings of Sec
 
 | Result | Hypothesis that is not needed | Lean |
 | --- | --- | --- |
-| Claim 1 | that `u` is a node: the rerooting keeps the score whenever the nodes above the new root's branch are speciations | [`AstralPro.GeneTree.claim1`](../../AstralPro/Rooting/Claim1.lean#L1037) drops it; the Challenge keeps it |
+| Claim 1 | that `u` is a node: the rerooting keeps the score whenever the nodes above the new root's branch are speciations | [`AstralPro.GeneTree.claim1`](../../AstralPro/Rooting/Claim1.lean#L1021) drops it; the Challenge keeps it |
 | Proposition 2 | that the quartet is an SQ, for the conclusion on loci: the loci of the genes below any node `w` descend from the locus of `w` | [`AstralPro.GeneTree.quartets_locusAncestor`](../../AstralPro/Score/Loci.lean#L47); the SQ hypothesis gives the count of three or four genes |
 | Lemma 2 | that the parts of `P` cover the species and are nonempty: the count needs only that they are disjoint | kept in [`AstralPro.IsTripartition`](../../AstralPro/Score/Lemma2.lean#L24), as the paper states it |
 
@@ -266,14 +266,14 @@ None. Every statement of the paper is true as printed, under the readings of Sec
   the species of each gene, the input's orientation (the left child of each node) and its tags
   ([`AstralPro.GeneTree`](../../AstralPro/Score/Defs.lean#L45), [`AstralPro.GeneTree.IsTagged`](../../AstralPro/Score/Defs.lean#L60)). A species tree is an unrooted binary
   tree on the species, given by the sides of its splits, as in the formalization of ASTRAL; its nodes
-  `P(S)` are its tripartitions ([`Astral.vertices`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/Tripartitions.lean#L42)).
+  `P(S)` are its tripartitions ([`Astral.vertices`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Tripartitions.lean#L42)).
 - **Anchors and topologies.** The anchors of a quartet `Q` are the nodes both of whose children meet
   `Q` and that do not hold `Q`: the nodes of degree three of the subtree spanned by `Q`
-  ([`AstralPro.GeneTree.card_anchors`](../../AstralPro/Score/Quartets.lean#L603), [`AstralPro.GeneTree.topologies`](../../AstralPro/Score/Quartets.lean#L624)).
+  ([`AstralPro.GeneTree.card_anchors`](../../AstralPro/Score/Quartets.lean#L605), [`AstralPro.GeneTree.topologies`](../../AstralPro/Score/Quartets.lean#L626)).
 - **Definition 2's second form.** "the LCA of either `a` or `b` with either `c` or `d` is tagged as
   speciation" is read "for every choice": with "for some choice" the equivalence fails (on
   `(((a, b), c), d)` with `lca(a, c)` a speciation and the root a duplication)
-  ([`AstralPro.GeneTree.isSQ_iff`](../../AstralPro/Score/Quartets.lean#L757)). The paper does not prove the equivalence of the two forms. One direction holds in every rooted
+  ([`AstralPro.GeneTree.isSQ_iff`](../../AstralPro/Score/Quartets.lean#L747)). The paper does not prove the equivalence of the two forms. One direction holds in every rooted
   tree: the least common ancestor of a triple is that of one of its cross pairs, since two least
   common ancestors that share a gene are nested; the other direction uses the topology.
 - **`Ω(G|Q) ≅ S|α_G(Q)`** is the equality of the sides of the two unrooted trees on the four species
@@ -296,8 +296,9 @@ None. Every statement of the paper is true as printed, under the readings of Sec
 - **Lemma 2** counts the species sets `α_G(Q)`, which is what `|{α_G(Q) : Q ⊆ ℒ_G, Q →^w P}|` says.
 - **`w_pro` of a node of the species tree** is the average over the six orderings of its parts
   ([`AstralPro.wProNode`](../../AstralPro/Score/Defs.lean#L245)); `w_pro` does not depend on the ordering ([`AstralPro.wPro_perm`](../../AstralPro/Score/Lemmas.lean#L722)).
-- **The dynamic program.** ASTRAL's recursion (2) with any weight of tripartitions
-  ([`AstralPro.dpValue`](../../AstralPro/Algorithm/DP.lean#L30)); ASTRAL-Pro's output is any tree that backtracking can produce, whatever the
+- **The dynamic program.** ASTRAL's recursion (2) with any weight of tripartitions, lean4-phylogenetics's
+  recursion over allowed clusters ([`Phylogenetics.clusterValue`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L1238), with its backtracking
+  [`Phylogenetics.IsClusterTraceback`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L1282)); ASTRAL-Pro's output is any tree that backtracking can produce, whatever the
   rule for breaking ties ([`AstralPro.IsProOutput`](../../AstralPro/Algorithm/Theorem1.lean#L31)), as in the formalization of ASTRAL.
 - **Claim 2.** "The tree returned by ASTRAL-Pro is the same as the one returned by ASTRAL" is read
   as: the two methods, on the same `X`, can return exactly the same trees ([`AstralPro.claim2`](../../AstralPro/Algorithm/Claim2.lean#L414)), since
@@ -327,13 +328,16 @@ None. Every statement of the paper is true as printed, under the readings of Sec
 - **The NP-hardness** is that of the decision version of MLQST, on instances given as data and
   encoded in binary ([`AstralPro.mlqst`](../../AstralPro/Hardness.lean#L66)), with polynomial time on multi-tape Turing machines and the
   NP-hardness of the CSLib frontier library, as for MQSST in the formalization of ASTRAL. The reduction starts from Lafond and Scornavacca's instances of MQSST, whose gene trees are
-  binary, as their theorem states; [`Astral.mqsst`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/NPHard.lean#L54) also accepts gene trees that are not binary, which
+  binary, as their theorem states; [`Astral.mqsst`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/NPHard.lean#L54) also accepts gene trees that are not binary, which
   are not inputs of MLQST. A rooted gene tree lists one gene for each species, so the reduction reads
   the number of species in unary, as Lafond and Scornavacca's construction writes it: with the
   number in binary, an instance whose gene trees are not trees on all the species could be short and
   give rooted gene trees with exponentially many genes.
 - **Definition 8** (local posterior probability) is defined, with the beta functions as integrals; the
-  paper states no property of it.
+  paper states no property of it. For a positive Yule parameter and nonnegative quartet counts it is
+  the local posterior probability of Sayyari and Mirarab (2016) as lean4-phylo-astral states it
+  ([`localPP_eq_sayyariMirarab2016`](../../AstralPro/LocalPP.lean#L88), from [`External.SayyariMirarab2016.localPP`](https://github.com/formal-phylogenetics/lean4-phylo-astral/blob/9f4fce8967142ce568d8c8abc0f677708145a2fe/PhyloAstral/External/SayyariMirarab2016/LocalPP.lean#L108)), since Euler's
+  integral is Mathlib's beta function for positive arguments ([`betaFn_eq_beta`](../../AstralPro/LocalPP.lean#L66)).
 
 ## 7. Departures from the paper's proofs
 
@@ -350,15 +354,15 @@ From [`scripts/Audit.lean`](../../scripts/Audit.lean): the results that use a re
 
 | Result | Lean | Results from prior work used |
 | --- | --- | --- |
-| Lemma 3 | [`AstralPro.GeneTree.lemma3`](../../AstralPro/Score/Lemmas.lean#L496) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/614a4704ab4166b1e9354a87864225c6f8700995/AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
-| Lemma 4 | [`AstralPro.lemma4`](../../AstralPro/Score/Lemmas.lean#L749) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/614a4704ab4166b1e9354a87864225c6f8700995/AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
-| Theorem 1, and on `X` and over all trees | [`AstralPro.theorem1`](../../AstralPro/Algorithm/Theorem1.lean#L206), [`AstralPro.theorem1_restricted`](../../AstralPro/Algorithm/Theorem1.lean#L225), [`AstralPro.theorem1_all_trees`](../../AstralPro/Algorithm/Theorem1.lean#L234) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/614a4704ab4166b1e9354a87864225c6f8700995/AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
-| Claim 1, outputs | [`AstralPro.claim1_outputs`](../../AstralPro/Rooting/Outputs.lean#L60) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/614a4704ab4166b1e9354a87864225c6f8700995/AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
-| Claim 2 | [`AstralPro.claim2`](../../AstralPro/Algorithm/Claim2.lean#L414) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/614a4704ab4166b1e9354a87864225c6f8700995/AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
-| Claim 3, and with Algorithm 2 | [`AstralPro.claim3`](../../AstralPro/Algorithm/RunningTime.lean#L91), [`AstralPro.claim3_buildX`](../../AstralPro/Algorithm/RunningTime.lean#L135) | [`External.ZhangEtAl2018.partitionBound`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L31), [`External.ZhangEtAl2018.three_div_p_lt`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L37) |
-| NP-hardness | [`AstralPro.mlqst_npHard`](../../AstralPro/Hardness.lean#L284) | [`External.LafondScornavacca2019.mqsst_npHard_binary`](../../AstralPro/External/LafondScornavacca2019/NPHard.lean#L73) |
-| Consistency under the MSC | [`AstralPro.consistent_msc`](../../AstralPro/Consistency/MSC.lean#L98) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/614a4704ab4166b1e9354a87864225c6f8700995/AstralII/External/Mirarab2014/Tripartitions.lean#L35), [`External.Mirarab2014.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/ff1b48679db83679cfa9cd3a42717c4ae5e28fe8/AstralIII/External/Mirarab2014/Results.lean#L44) |
-| Theorem 2, ASTRAL-Pro's output | [`AstralPro.theorem2_returns`](../../AstralPro/GDL/Theorem2.lean#L338), [`AstralPro.theorem2_buildX`](../../AstralPro/GDL/Theorem2.lean#L358), [`AstralPro.theorem2_partial_root`](../../AstralPro/GDL/Theorem2.lean#L423) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/614a4704ab4166b1e9354a87864225c6f8700995/AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
+| Lemma 3 | [`AstralPro.GeneTree.lemma3`](../../AstralPro/Score/Lemmas.lean#L496) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/7862af86188b7bb9f061f5ed0caae790e7c87aed/AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
+| Lemma 4 | [`AstralPro.lemma4`](../../AstralPro/Score/Lemmas.lean#L749) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/7862af86188b7bb9f061f5ed0caae790e7c87aed/AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
+| Theorem 1, and on `X` and over all trees | [`AstralPro.theorem1`](../../AstralPro/Algorithm/Theorem1.lean#L206), [`AstralPro.theorem1_restricted`](../../AstralPro/Algorithm/Theorem1.lean#L225), [`AstralPro.theorem1_all_trees`](../../AstralPro/Algorithm/Theorem1.lean#L234) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/7862af86188b7bb9f061f5ed0caae790e7c87aed/AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
+| Claim 1, outputs | [`AstralPro.claim1_outputs`](../../AstralPro/Rooting/Outputs.lean#L60) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/7862af86188b7bb9f061f5ed0caae790e7c87aed/AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
+| Claim 2 | [`AstralPro.claim2`](../../AstralPro/Algorithm/Claim2.lean#L414) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/7862af86188b7bb9f061f5ed0caae790e7c87aed/AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
+| Claim 3, and with Algorithm 2 | [`AstralPro.claim3`](../../AstralPro/Algorithm/RunningTime.lean#L91), [`AstralPro.claim3_buildX`](../../AstralPro/Algorithm/RunningTime.lean#L135) | [`External.ZhangEtAl2018.partitionBound`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L32), [`External.ZhangEtAl2018.three_div_p_lt`](../../AstralPro/External/ZhangEtAl2018/PartitionBound.lean#L38) |
+| NP-hardness | [`AstralPro.mlqst_npHard`](../../AstralPro/Hardness.lean#L253) | [`External.LafondScornavacca2019.mqsst_npHard_binary`](../../AstralPro/External/LafondScornavacca2019/NPHard.lean#L73) |
+| Consistency under the MSC | [`AstralPro.consistent_msc`](../../AstralPro/Consistency/MSC.lean#L98) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/7862af86188b7bb9f061f5ed0caae790e7c87aed/AstralII/External/Mirarab2014/Tripartitions.lean#L35), [`External.Mirarab2014.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/a01d5dc5432a90136c9fb70feb3ea62be1a51447/AstralIII/External/Mirarab2014/Results.lean#L44) |
+| Theorem 2, ASTRAL-Pro's output | [`AstralPro.theorem2_returns`](../../AstralPro/GDL/Theorem2.lean#L338), [`AstralPro.theorem2_buildX`](../../AstralPro/GDL/Theorem2.lean#L358), [`AstralPro.theorem2_partial_root`](../../AstralPro/GDL/Theorem2.lean#L423) | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/7862af86188b7bb9f061f5ed0caae790e7c87aed/AstralII/External/Mirarab2014/Tripartitions.lean#L35) |
 
 The route check ([`scripts/route_check.py`](../../scripts/route_check.py), against
 [`docs/AstralPro/paper_routes.tsv`](paper_routes.tsv)) finds that every proof uses the results that
@@ -494,8 +498,3 @@ Legried et al. (2021) under GDL, with the per-edge law of the process left abstr
   distribution and that its observed gene trees are reconciled with the species tree, is a foundation
   that other papers of the hub need (Legried et al. 2021 under GDL, ASTRAL-Pro 2): it belongs in the
   hub's library, `PhyloSpeciesTree`.
-- ASTRAL's recursion for any symmetric weight of tripartitions ([`AstralPro.dpValue`](../../AstralPro/Algorithm/DP.lean#L30),
-  [`AstralPro.dpValue_spec`](../../AstralPro/Algorithm/DP.lean#L213)) generalizes the root library's [`Phylogenetics.astralValue`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L1023), which is its
-  case for quartet weights. The root library has the same recursion, [`Phylogenetics.clusterValue`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L1238) with
-  [`Phylogenetics.clusterValue_spec`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L1437), which wASTRAL and ASTER also need; [`AstralPro.dpValue`](../../AstralPro/Algorithm/DP.lean#L30) can be
-  stated through it.

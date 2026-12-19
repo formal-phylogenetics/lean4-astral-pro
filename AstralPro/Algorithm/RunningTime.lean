@@ -95,12 +95,12 @@ theorem claim3 {k : ℕ} (𝒢 : Fin k → GeneTree X)
   set 𝒞 := Astral.sides 𝒳
   -- the allowed tripartition `(A, A')` gives the triple `(A', A - A', A)` of clusters of `X* ∪ {S}`
   have hinj : #(Astral.allowedTripartitions 𝒞) ≤
-      #(External.KaneTao2017.partitionTriples (insert univ 𝒞)) := by
+      #(Kane2017.partitionTriples (insert univ 𝒞)) := by
     refine card_le_card_of_injOn (fun q => (q.2, q.1 \ q.2, q.1)) (fun q hq => ?_)
       (fun q _ q' _ h => ?_)
     · obtain ⟨hmem, hss, hdiff⟩ := mem_filter.1 hq
       obtain ⟨h1, h2⟩ := mem_product.1 hmem
-      simp only [External.KaneTao2017.partitionTriples, mem_coe, mem_filter, mem_product]
+      simp only [Kane2017.partitionTriples, mem_coe, mem_filter, mem_product]
       exact ⟨⟨mem_insert_of_mem h2, mem_insert_of_mem hdiff, h1⟩, disjoint_sdiff,
         union_sdiff_of_subset hss.subset⟩
     · simp only [Prod.mk.injEq] at h
@@ -118,8 +118,8 @@ theorem claim3 {k : ℕ} (𝒢 : Fin k → GeneTree X)
     exact_mod_cast card_pos.2 (insert_nonempty _ _)
   have hbound : (#(Astral.allowedTripartitions 𝒞) : ℝ) ≤ ((2 * #𝒳 + 1 : ℕ) : ℝ) ^ (1.73 : ℝ) :=
     calc (#(Astral.allowedTripartitions 𝒞) : ℝ)
-        ≤ #(External.KaneTao2017.partitionTriples (insert univ 𝒞)) := by exact_mod_cast hinj
-      _ ≤ (#(insert univ 𝒞) : ℝ) ^ (3 / External.KaneTao2017.p) :=
+        ≤ #(Kane2017.partitionTriples (insert univ 𝒞)) := by exact_mod_cast hinj
+      _ ≤ (#(insert univ 𝒞) : ℝ) ^ (3 / Kane2017.p) :=
         External.ZhangEtAl2018.partitionBound _
       _ ≤ (#(insert univ 𝒞) : ℝ) ^ (1.73 : ℝ) :=
         Real.rpow_le_rpow_of_exponent_le hone External.ZhangEtAl2018.three_div_p_lt.le

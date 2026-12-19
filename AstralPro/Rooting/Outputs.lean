@@ -38,12 +38,12 @@ theorem outputs_eq_of_plScore_eq {k k' : ℕ} (𝒢 : Fin k → GeneTree X) (�
   -- on a binary rooted tree on all the species, both weights are the common score of its unrooted
   -- tree
   have hw : ∀ R, IsBinaryClusterTree (Astral.sides 𝒳) univ R →
-      dpTreeWeight (wPro 𝒢) R = dpTreeWeight (wPro 𝒢') R := fun R hR => by
+      clusterTreeWeight (wPro 𝒢) R = clusterTreeWeight (wPro 𝒢') R := fun R hR => by
     rw [dpTreeWeight_eq_plScore 𝒢 h𝒢 hR, dpTreeWeight_eq_plScore 𝒢' h𝒢' hR,
       h _ hR.isBinaryTree_unroot]
   -- both recursions backtrack exactly to the binary trees of largest weight
-  have key : ∀ R, IsDPTraceback (wPro 𝒢) (Astral.sides 𝒳) univ R ↔
-      IsDPTraceback (wPro 𝒢') (Astral.sides 𝒳) univ R := by
+  have key : ∀ R, IsClusterTraceback (wPro 𝒢) (Astral.sides 𝒳) univ R ↔
+      IsClusterTraceback (wPro 𝒢') (Astral.sides 𝒳) univ R := by
     intro R
     rw [isDPTraceback_iff (wPro_comm 𝒢), isDPTraceback_iff (wPro_comm 𝒢')]
     refine and_congr_right fun hR => forall₂_congr fun R' hR' => ?_

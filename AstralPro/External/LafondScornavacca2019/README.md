@@ -12,13 +12,13 @@ requires, formalizes the construction and the theorem; the statement here is pro
 
 "Statistical Consistency": "Thus, like the MQSST, the MLQST is NP-hard (Lafond and Scornavacca
 2019)". The gene trees of MLQST are rooted binary trees, so the reduction to MLQST
-([`AstralPro.mlqst_npHard`](../../Hardness.lean#L284)) starts from Lafond and Scornavacca's instances, whose gene trees are
+([`AstralPro.mlqst_npHard`](../../Hardness.lean#L253)) starts from Lafond and Scornavacca's instances, whose gene trees are
 binary, and lists one gene for each species, so it reads the number of species in unary.
 
 ## In Lean
 
 | Lean | Statement | Proved from |
 | --- | --- | --- |
-| [`mqsst_npHard_binary`](NPHard.lean) | MQSST is NP-hard on instances whose gene trees are binary trees on at least two species, with the number of species and the sides of the gene trees in unary (`lafond2019:thm:np-hard`) | lean4-astral's `toInstance`, the components of `computableInPolyTime_toInstance`, `mem_mqsst_toInstance_iff`, `isBinaryTree_geneTrees`, and [`External.GalilMegiddo1977.cyclicOrdering_npComplete`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/External/GalilMegiddo1977/NPComplete.lean#L22) |
+| [`mqsst_npHard_binary`](NPHard.lean) | MQSST is NP-hard on instances whose gene trees are binary trees on at least two species, with the number of species and the sides of the gene trees in unary (`lafond2019:thm:np-hard`) | lean4-astral's `toInstance`, the components of `computableInPolyTime_toInstance`, `mem_mqsst_toInstance_iff`, `isBinaryTree_geneTrees`, and [`External.GalilMegiddo1977.cyclicOrdering_npComplete`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/External/GalilMegiddo1977/NPComplete.lean#L22) |
 | [`computableInPolyTime_toInstance_unary`](NPHard.lean) | Lafond and Scornavacca's construction runs in polynomial time with the number of species and the sides in unary | lean4-astral's polynomial-time certificates of its parts |
 | [`isBinaryTree_toInstance`](NPHard.lean) | the gene trees of the construction are binary trees on at least two species | `isBinaryTree_geneTrees` |

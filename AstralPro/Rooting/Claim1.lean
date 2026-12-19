@@ -918,24 +918,8 @@ theorem root_anchorLCA_reroot_iff (hG : G.IsTagged) {C : Finset (Fin G.m)}
     obtain ⟨a₂, b₂⟩ := root_anchorLCA_subset_of_sep hG hC hCu hpath h₂ h₁ hs.symm hB
     exact iff_of_true (Subset.antisymm b₂ b₁) (Subset.antisymm a₂ a₁)
 
-omit [Fintype X] [DecidableEq X] in
-/-- Two maps that identify the same elements of `S` have images with the same number of
-elements. -/
-theorem root_card_image_congr {α β γ : Type*} [DecidableEq β] [DecidableEq γ] {S : Finset α}
-    {f : α → β} {g : α → γ} (h : ∀ x ∈ S, ∀ y ∈ S, f x = f y ↔ g x = g y) :
-    #(S.image f) = #(S.image g) := by
-  set P := S.image fun x => (f x, g x)
-  have h1 : P.image Prod.fst = S.image f := by rw [image_image]; rfl
-  have h2 : P.image Prod.snd = S.image g := by rw [image_image]; rfl
-  have e1 : #(P.image Prod.fst) = #P := card_image_of_injOn fun p hp q hq hpq => by
-    obtain ⟨x, hx, rfl⟩ := mem_image.1 hp
-    obtain ⟨y, hy, rfl⟩ := mem_image.1 hq
-    exact Prod.ext hpq ((h x hx y hy).1 hpq)
-  have e2 : #(P.image Prod.snd) = #P := card_image_of_injOn fun p hp q hq hpq => by
-    obtain ⟨x, hx, rfl⟩ := mem_image.1 hp
-    obtain ⟨y, hy, rfl⟩ := mem_image.1 hq
-    exact Prod.ext ((h x hx y hy).2 hpq) hpq
-  rw [← h1, ← h2, e1, e2]
+@[deprecated (since := "2026-12-14")] alias root_card_image_congr :=
+  Finset.card_image_eq_of_iff
 
 omit [Fintype X] in
 /-- The rerooted tree is a tagged tree. -/
@@ -1013,7 +997,7 @@ theorem root_plScore_reroot (hG : G.IsTagged) {C : Finset (Fin G.m)} (hC : C ∈
     fun hQ => (mem_filter.1 (mem_filter.1 hQ).1).2
   unfold plScore
   rw [hS]
-  refine root_card_image_congr fun Q₁ hQ₁ Q₂ hQ₂ => ?_
+  refine Finset.card_image_eq_of_iff fun Q₁ hQ₁ Q₂ hQ₂ => ?_
   have h₁ := hmem hQ₁
   have h₂ := hmem hQ₂
   simp only [Prod.mk.injEq]

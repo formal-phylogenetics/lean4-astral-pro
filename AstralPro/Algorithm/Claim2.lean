@@ -417,13 +417,13 @@ theorem claim2 {k : ℕ} (𝒢 : Fin k → GeneTree X) (h𝒢 : ∀ i, (𝒢 i).
     IsProOutput 𝒢 𝒳 T ↔ Astral.IsAstralOutput (fun i => (𝒢 i).speciesTree) 𝒳 T := by
   -- on a binary tree with clusters in `X*`, both weights are given by the score of its unrooted tree
   have hw : ∀ R', IsBinaryClusterTree (Astral.sides 𝒳) univ R' →
-      dpTreeWeight (wPro 𝒢) R' = Astral.score (fun i => (𝒢 i).speciesTree) (unroot R') ∧
+      clusterTreeWeight (wPro 𝒢) R' = Astral.score (fun i => (𝒢 i).speciesTree) (unroot R') ∧
       treeWeight (Astral.geneWeight fun i => (𝒢 i).speciesTree) R' =
         2 * Astral.score (fun i => (𝒢 i).speciesTree) (unroot R') := fun R' hR' =>
     ⟨by rw [dpTreeWeight_eq_plScore 𝒢 h𝒢 hR', plScore_eq_score 𝒢 h𝒢 hS hb hR'.isBinaryTree_unroot],
       (hR'.two_mul_quartetSupport _).symm⟩
   -- so the two recursions have the same results of backtracking
-  have key : ∀ R, IsDPTraceback (wPro 𝒢) (Astral.sides 𝒳) univ R ↔
+  have key : ∀ R, IsClusterTraceback (wPro 𝒢) (Astral.sides 𝒳) univ R ↔
       IsTraceback (Astral.geneWeight fun i => (𝒢 i).speciesTree) (Astral.sides 𝒳) univ R := by
     intro R
     rw [isDPTraceback_iff (wPro_comm 𝒢), claim2_isTraceback_iff]

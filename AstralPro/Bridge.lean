@@ -12,7 +12,9 @@ that its theorems use (`AstralPro.Defs`, namespace `AstralProChallenge`). The li
 `Phylogenetics` (hierarchies, unrooted trees), of lean4-astral (bipartitions, nodes of unrooted
 trees) and its own. They have the same text, so most agree by unfolding; the structures and the
 inductive predicate are matched field by field and by induction. The gene trees, the GDL model and
-its histories are the Challenge's structures in both.
+its histories are the Challenge's structures in both. The Challenge's dynamic program is
+lean4-phylogenetics's recursion over allowed clusters (`Phylogenetics.clusterValue`,
+`Phylogenetics.clusterOptimalSplits`, `Phylogenetics.IsClusterTraceback`).
 -/
 
 @[expose] public section
@@ -153,10 +155,10 @@ theorem astralSplits_eq (𝒞 : Finset (Finset X)) (C : Finset X) :
     AstralProChallenge.astralSplits 𝒞 C = Phylogenetics.astralSplits 𝒞 C := rfl
 
 theorem dpValue_eq (W : Finset X → Finset X → Finset X → ℝ) (𝒞 : Finset (Finset X)) (C : Finset X) :
-    AstralProChallenge.dpValue W 𝒞 C = dpValue W 𝒞 C := by
+    AstralProChallenge.dpValue W 𝒞 C = Phylogenetics.clusterValue W 𝒞 C := by
   induction hn : C.card using Nat.strong_induction_on generalizing C with
   | _ n ih =>
-    rw [AstralProChallenge.dpValue, dpValue]
+    rw [AstralProChallenge.dpValue, Phylogenetics.clusterValue]
     split_ifs with h1
     · rfl
     · refine Finset.sup_congr rfl fun A _ => ?_
@@ -164,12 +166,14 @@ theorem dpValue_eq (W : Finset X → Finset X → Finset X → ℝ) (𝒞 : Fins
         ih _ (hn ▸ Phylogenetics.card_sdiff_lt_of_mem_astralSplits A.2) _ rfl]
 
 theorem dpOptimalSplits_eq (W : Finset X → Finset X → Finset X → ℝ) (𝒞 : Finset (Finset X))
-    (C : Finset X) : AstralProChallenge.dpOptimalSplits W 𝒞 C = dpOptimalSplits W 𝒞 C := by
-  simp only [AstralProChallenge.dpOptimalSplits, dpOptimalSplits, dpValue_eq, astralSplits_eq]
+    (C : Finset X) :
+    AstralProChallenge.dpOptimalSplits W 𝒞 C = Phylogenetics.clusterOptimalSplits W 𝒞 C := by
+  simp only [AstralProChallenge.dpOptimalSplits, Phylogenetics.clusterOptimalSplits, dpValue_eq,
+    astralSplits_eq]
 
 theorem isDPTraceback_iff (W : Finset X → Finset X → Finset X → ℝ) (𝒞 : Finset (Finset X))
     (C : Finset X) (R : Finset (Finset X)) :
-    AstralProChallenge.IsDPTraceback W 𝒞 C R ↔ IsDPTraceback W 𝒞 C R := by
+    AstralProChallenge.IsDPTraceback W 𝒞 C R ↔ Phylogenetics.IsClusterTraceback W 𝒞 C R := by
   constructor
   · intro h
     induction h with

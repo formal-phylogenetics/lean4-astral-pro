@@ -1,6 +1,7 @@
 module
 
 public import AstralPro.Score.Defs
+public import Phylogenetics.Coalescent.Trace
 
 /-!
 # Anchors, topologies, speciation-driven quartets, and Proposition 1
@@ -28,9 +29,11 @@ namespace GeneTree
 
 variable {G : GeneTree X}
 
-/-- `G|Q`: the rooted tree that `G` induces on the genes `Q`, by its clusters. -/
+/-- `G|Q`: the rooted tree that `G` induces on the genes `Q`, by its clusters, the nonempty traces
+on `Q` of the clusters of `G`: lean4-phylogenetics's `Phylogenetics.traceForest Q G.clusters`. -/
+@[deprecated "use `Phylogenetics.traceForest Q G.clusters`" (since := "2026-12-14")]
 def restrict (G : GeneTree X) (Q : Finset (Fin G.m)) : Finset (Finset (Fin G.m)) :=
-  (G.clusters.filter fun C => (C ∩ Q).Nonempty).image (· ∩ Q)
+  traceForest Q G.clusters
 
 /-! ### The children of the nodes of a tagged tree -/
 
@@ -205,27 +208,24 @@ theorem quartets_one_lt_card_inter_of_isAnchor (hG : G.IsTagged) {Q U : Finset (
   rintro rfl
   exact disjoint_left.1 (hG.binary.1.disjoint_of_mem_childClusters hC hC' hC'C.symm) hy.1 hz.1
 
-omit [Fintype X] [DecidableEq X] in
-/-- The clusters of `G|Q` are the nonempty traces on `Q` of the clusters of `G`. -/
-theorem quartets_mem_restrict {Q T : Finset (Fin G.m)} :
-    T ∈ G.restrict Q ↔ ∃ C ∈ G.clusters, (C ∩ Q).Nonempty ∧ C ∩ Q = T := by
-  simp only [GeneTree.restrict, mem_image, mem_filter, and_assoc]
+@[deprecated (since := "2026-12-14")] alias quartets_mem_restrict :=
+  Phylogenetics.mem_traceForest
 
 omit [Fintype X] in
 /-- The anchors of `Q` are the least common ancestors of the clusters of `G|Q` with at least two
 genes, other than `Q`. -/
 theorem quartets_mem_anchors_iff (hG : G.IsTagged) {Q U : Finset (Fin G.m)} :
-    U ∈ G.anchors Q ↔ ∃ T ∈ G.restrict Q, 2 ≤ #T ∧ T ≠ Q ∧ G.lcaOf T = U := by
+    U ∈ G.anchors Q ↔ ∃ T ∈ traceForest Q G.clusters, 2 ≤ #T ∧ T ≠ Q ∧ G.lcaOf T = U := by
   constructor
   · intro hU
     have hA : G.IsAnchor Q U := (mem_filter.1 hU).2
     have h1 := quartets_one_lt_card_inter_of_isAnchor hG hA
-    refine ⟨U ∩ Q, quartets_mem_restrict.2 ⟨U, hA.1, card_pos.1 (by omega), rfl⟩, h1,
+    refine ⟨U ∩ Q, mem_traceForest.2 ⟨U, hA.1, card_pos.1 (by omega), rfl⟩, h1,
       fun h => hA.2.2.2 ?_, quartets_lca_inter_eq_of_isAnchor hG hA⟩
     rw [← h]
     exact inter_subset_left
   · rintro ⟨T, hT, hT2, hTQ, rfl⟩
-    obtain ⟨C, hC, -, rfl⟩ := quartets_mem_restrict.1 hT
+    obtain ⟨C, hC, -, rfl⟩ := mem_traceForest.1 hT
     have hA := quartets_isAnchor_lca hG inter_subset_right hT2 fun hQ =>
       hTQ (inter_eq_right.2 (hQ.trans (lca_subset hC inter_subset_left)))
     exact mem_filter.2 ⟨hA.1, hA⟩
@@ -249,7 +249,7 @@ theorem quartets_unbalanced (hG : G.IsTagged) {W W₁ W₂ : Finset (Fin G.m)} {
     (hW₂ : W₂ ∈ childClusters G.clusters W) (hne : W₁ ≠ W₂) (hab : a ≠ b) (ha : a ∈ W₁)
     (hb : b ∈ W₁) (hc : c ∈ W₂) (hd : d ∉ W) :
     G.lcaOf {a, b, c} = W ∧ G.lcaOf {a, b} ⊆ W₁ ∧ G.lcaOf {a, b} ∩ {a, b, c, d} = {a, b} ∧
-      G.restrict {a, b, c, d} = {{a, b, c, d}, {a, b, c}, {a, b}, {a}, {b}, {c}, {d}} ∧
+      traceForest {a, b, c, d} G.clusters = {{a, b, c, d}, {a, b, c}, {a, b}, {a}, {b}, {c}, {d}} ∧
       G.anchors {a, b, c, d} = {G.lcaOf {a, b}, W} ∧ G.IsUnbalanced {a, b, c, d} ∧
       G.anchorLCA {a, b, c, d} = W := by
   have hH := hG.binary.1
@@ -285,9 +285,10 @@ theorem quartets_unbalanced (hG : G.IsTagged) {W W₁ W₂ : Finset (Fin G.m)} {
   have hWQ : W ∩ {a, b, c, d} = {a, b, c} := by
     rw [quartets_inter_four]
     simp [filter_insert, filter_singleton, haW, hbW, hcW, hd]
-  have hres : G.restrict {a, b, c, d} = {{a, b, c, d}, {a, b, c}, {a, b}, {a}, {b}, {c}, {d}} := by
+  have hres : traceForest {a, b, c, d} G.clusters =
+      {{a, b, c, d}, {a, b, c}, {a, b}, {a}, {b}, {c}, {d}} := by
     ext T
-    rw [quartets_mem_restrict]
+    rw [mem_traceForest]
     constructor
     · rintro ⟨C, hC, hCne, rfl⟩
       rw [quartets_inter_four] at hCne ⊢
@@ -359,7 +360,7 @@ theorem quartets_balanced (hG : G.IsTagged) {W W₁ W₂ : Finset (Fin G.m)} {a 
     (hb : b ∈ W₁) (hcd : c ≠ d) (hc : c ∈ W₂) (hd : d ∈ W₂) :
     G.lcaOf {a, b, c} = W ∧ G.lcaOf {a, b} ⊆ W₁ ∧ G.lcaOf {c, d} ⊆ W₂ ∧
       G.lcaOf {a, b} ∩ {a, b, c, d} = {a, b} ∧ G.lcaOf {c, d} ∩ {a, b, c, d} = {c, d} ∧
-      G.restrict {a, b, c, d} = {{a, b, c, d}, {a, b}, {c, d}, {a}, {b}, {c}, {d}} ∧
+      traceForest {a, b, c, d} G.clusters = {{a, b, c, d}, {a, b}, {c, d}, {a}, {b}, {c}, {d}} ∧
       G.anchors {a, b, c, d} = {G.lcaOf {a, b}, G.lcaOf {c, d}} ∧
       ¬ G.IsUnbalanced {a, b, c, d} ∧ G.anchorLCA {a, b, c, d} = W := by
   have hH := hG.binary.1
@@ -403,9 +404,10 @@ theorem quartets_balanced (hG : G.IsTagged) {W W₁ W₂ : Finset (Fin G.m)} {a 
   have hP₂Q : G.lcaOf {c, d} ∩ {a, b, c, d} = {c, d} := by
     rw [quartets_inter_four]
     simp [filter_insert, filter_singleton, hcP, hdP, haP', hbP']
-  have hres : G.restrict {a, b, c, d} = {{a, b, c, d}, {a, b}, {c, d}, {a}, {b}, {c}, {d}} := by
+  have hres : traceForest {a, b, c, d} G.clusters =
+      {{a, b, c, d}, {a, b}, {c, d}, {a}, {b}, {c}, {d}} := by
     ext T
-    rw [quartets_mem_restrict]
+    rw [mem_traceForest]
     constructor
     · rintro ⟨C, hC, hCne, rfl⟩
       rw [quartets_inter_four] at hCne ⊢
@@ -623,9 +625,9 @@ unbalanced `(((a, b), c), d)`, when one anchor descends from the other (`Q ◁ G
 `((a, b), (c, d))`, otherwise (`Q ⊥ G`). -/
 theorem topologies (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : #Q = 4) :
     (G.IsUnbalanced Q ∧ ∃ a b c d, Q = {a, b, c, d} ∧
-        G.restrict Q = {Q, {a, b, c}, {a, b}, {a}, {b}, {c}, {d}}) ∨
+        traceForest Q G.clusters = {Q, {a, b, c}, {a, b}, {a}, {b}, {c}, {d}}) ∨
       (¬ G.IsUnbalanced Q ∧ ∃ a b c d, Q = {a, b, c, d} ∧
-        G.restrict Q = {Q, {a, b}, {c, d}, {a}, {b}, {c}, {d}}) := by
+        traceForest Q G.clusters = {Q, {a, b}, {c, d}, {a}, {b}, {c}, {d}}) := by
   obtain ⟨W, W₁, W₂, a, b, c, d, rfl, hW, hW₁, hW₂, hne, hab, ha, hb, hc, hd⟩ :=
     quartets_exists_config hG hQ
   rcases hd with hd | ⟨hcd, hd⟩
@@ -635,20 +637,8 @@ theorem topologies (hG : G.IsTagged) {Q : Finset (Fin G.m)} (hQ : #Q = 4) :
       quartets_balanced hG hW hW₁ hW₂ hne hab ha hb hcd hc hd
     exact Or.inr ⟨hnot, a, b, c, d, rfl, hres⟩
 
-omit [Fintype X] in
-/-- Four genes `a, b, c, d` with `#{a, b, c, d} = 4` are pairwise different. -/
-theorem quartets_ne_of_card_eq_four {α : Type*} [DecidableEq α] {a b c d : α}
-    (h : #({a, b, c, d} : Finset α) = 4) :
-    a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d := by
-  have key : ∀ s : Finset α, ({a, b, c, d} : Finset α) ⊆ s → #s ≤ 3 → False := fun s hs h3 => by
-    have := card_le_card hs
-    omega
-  refine ⟨fun e => key {b, c, d} ?_ card_le_three, fun e => key {a, b, d} ?_ card_le_three,
-    fun e => key {a, b, c} ?_ card_le_three, fun e => key {a, b, d} ?_ card_le_three,
-    fun e => key {a, b, c} ?_ card_le_three, fun e => key {a, b, c} ?_ card_le_three⟩ <;>
-  · intro x hx
-    simp only [mem_insert, mem_singleton] at hx ⊢
-    rcases hx with rfl | rfl | rfl | rfl <;> simp [e]
+@[deprecated (since := "2026-12-14")] alias quartets_ne_of_card_eq_four :=
+  Finset.ne_of_card_four
 
 omit [Fintype X] in
 /-- The least common ancestor of three genes `x, y, z` is that of `x, z` or that of `y, z`: these
@@ -759,7 +749,7 @@ theorem isSQ_iff (hG : G.IsTagged) {a b c d : Fin G.m} (hQ : #({a, b, c, d} : Fi
     G.IsSQ {a, b, c, d} ↔ #(G.species {a, b, c, d}) = 4 ∧
       ∀ x ∈ ({a, b} : Finset (Fin G.m)), ∀ y ∈ ({c, d} : Finset (Fin G.m)),
         G.spec (G.lcaOf {x, y}) = true := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := quartets_ne_of_card_eq_four hQ
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four hQ
   have ha : a ∈ ({a, b, c, d} : Finset (Fin G.m)) := by simp
   have hb : b ∈ ({a, b, c, d} : Finset (Fin G.m)) := by simp
   have hc : c ∈ ({a, b, c, d} : Finset (Fin G.m)) := by simp
@@ -886,7 +876,7 @@ theorem quartets_equivalent (hG : G.IsTagged) {Q₂ W W₁ W₂ : Finset (Fin G.
         quartets_balanced hG hW hW₁ hW₂ hne hab ha hb hcd hc hd
       exact ⟨hw, h3⟩
   have hw₂ : G.anchorLCA Q₂ = W := h.2.symm.trans hw.1
-  obtain ⟨-, hac, had, hbc, hbd, hcd⟩ := quartets_ne_of_card_eq_four h₁.1
+  obtain ⟨-, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h₁.1
   -- `W` is a speciation
   have hs : G.spec W = true := by
     rw [← hw.2]
@@ -897,7 +887,7 @@ theorem quartets_equivalent (hG : G.IsTagged) {Q₂ W W₁ W₂ : Finset (Fin G.
       G.label b ≠ G.label c ∧ G.label b ≠ G.label d ∧ G.label c ≠ G.label d := by
     have h4 := h₁.2.1
     simp only [species, image_insert, image_singleton] at h4
-    exact quartets_ne_of_card_eq_four h4
+    exact Finset.ne_of_card_four h4
   -- the genes of `Q₂` in the species of `a, b, c, d`
   have hsp : ∀ x ∈ ({a, b, c, d} : Finset (Fin G.m)), ∃ x' ∈ Q₂, G.label x' = G.label x := by
     intro x hx
@@ -978,8 +968,8 @@ theorem quartets_equivalent (hG : G.IsTagged) {Q₂ W W₁ W₂ : Finset (Fin G.
 omit [Fintype X] in
 /-- `Ω(G|Q)` as a rooted tree on species is `G|Q` with each gene replaced by its species. -/
 theorem quartets_speciesClusters_eq (Q : Finset (Fin G.m)) :
-    G.speciesClusters Q = (G.restrict Q).image G.species := by
-  rw [speciesClusters, GeneTree.restrict, image_image]
+    G.speciesClusters Q = (traceForest Q G.clusters).image G.species := by
+  rw [speciesClusters, traceForest, image_image]
   rfl
 
 omit [Fintype X] in
