@@ -95,7 +95,7 @@ sources:
     type: "article"
     location: "Electron. J. Combin. 24(2) (2017) P2.31"
     relationship: "background"
-    note: "Theorem 1, which ASTRAL-III's running-time argument and Claim 3 use (External.ZhangEtAl2018.partitionBound), proved in the formalization of ASTRAL-III in this collection, which this repository requires."
+    note: "Theorem 1, which ASTRAL-III's running-time argument and Claim 3 use (External.ZhangEtAl2018.partitionBound), proved in the formalization of ASTRAL-III in this collection, which this repository requires; the value of its exponent (External.ZhangEtAl2018.three_div_p_lt) is proved from the formalization of Kane and Tao's paper, lean4-kane2017 (Kane2017.three_div_p_bounds), which lean4-astral-iii requires."
 
 related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
@@ -109,7 +109,7 @@ related_formalizations:
     note: "The formalization of ASTRAL (Mirarab et al. 2014), which proves the results of ASTRAL that ASTRAL-Pro's proofs use, including the NP-hardness of MQSST."
   - id: "https://github.com/formal-phylogenetics/lean4-astral-iii"
     relationship: "dependency"
-    note: "The formalization of ASTRAL-III (Zhang et al. 2018), which proves Kane and Tao's bound on partitioning clusters and its exponent, which Claim 3 uses."
+    note: "The formalization of ASTRAL-III (Zhang et al. 2018), which proves Kane and Tao's bound on partitioning clusters, which Claim 3 uses, and brings the formalization of Kane and Tao's paper, lean4-kane2017, whose bounds on the exponent Claim 3 uses."
 
 status:
   scope: >-

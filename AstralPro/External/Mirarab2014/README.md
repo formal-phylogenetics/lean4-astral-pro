@@ -22,9 +22,9 @@ requires, and [lean4-astral-ii](https://github.com/formal-phylogenetics/lean4-as
 lean4-astral-iii requires, restate these results in ASTRAL's terms, in the namespace
 `External.Mirarab2014`, each proved from lean4-astral's theorem. Declaration names are global, so this
 repository uses their statements, through lean4-astral-iii's module
-[`AstralIII.External.Mirarab2014.Results`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/a01d5dc5432a90136c9fb70feb3ea62be1a51447/AstralIII/External/Mirarab2014/Results.lean).
+[`AstralIII.External.Mirarab2014.Results`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/b59d821ca072f4f6a90497c02d399cd7c0b30f4f/AstralIII/External/Mirarab2014/Results.lean).
 
 | Lean | Statement | Restated in | Proved from |
 | --- | --- | --- | --- |
 | [`External.Mirarab2014.lemma1`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/7862af86188b7bb9f061f5ed0caae790e7c87aed/AstralII/External/Mirarab2014/Tripartitions.lean#L35) | a quartet tree displayed by an unrooted tree maps to exactly two of its nodes (`astral:supp:lemma1`); Lemma 3's proof uses it for a binary tree | lean4-astral-ii | [`Astral.lemma1`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Tripartitions.lean#L168) |
-| [`External.Mirarab2014.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/a01d5dc5432a90136c9fb70feb3ea62be1a51447/AstralIII/External/Mirarab2014/Results.lean#L44) | ASTRAL run exactly is statistically consistent under the multispecies coalescent (`astral:thm2`) | lean4-astral-iii | [`Astral.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Theorem2.lean#L300) |
+| [`External.Mirarab2014.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/b59d821ca072f4f6a90497c02d399cd7c0b30f4f/AstralIII/External/Mirarab2014/Results.lean#L44) | ASTRAL run exactly is statistically consistent under the multispecies coalescent (`astral:thm2`) | lean4-astral-iii | [`Astral.theorem2_exact`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Theorem2.lean#L300) |

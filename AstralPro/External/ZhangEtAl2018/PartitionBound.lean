@@ -13,10 +13,11 @@ dynamic program by the number of triples `(A₁, A₂, A)` of clusters of `X* �
 Claim 3 cites this argument ("identical to that provided for ASTRAL-III ... and follows from results
 of Kane and Tao (2017)").
 
-The ASTRAL-III paper is formalized in lean4-astral-iii, which this repository requires. The
-statements below are its results (`External.KaneTao2017`), over Kane and Tao's exponent `p` and
-triples as lean4-kane2017 defines them (`Kane2017.p`, `Kane2017.partitionTriples`), and are proved
-from its theorems.
+The ASTRAL-III paper is formalized in lean4-astral-iii, which this repository requires, and Kane and
+Tao's paper in lean4-kane2017, which lean4-astral-iii requires. The statements below are over Kane
+and Tao's exponent `p` and triples as lean4-kane2017 defines them (`Kane2017.p`,
+`Kane2017.partitionTriples`): the bound is lean4-astral-iii's `External.KaneTao2017.theorem1`, and
+the value of the exponent comes from lean4-kane2017's `Kane2017.three_div_p_bounds`.
 -/
 
 @[expose] public section
@@ -33,9 +34,9 @@ theorem partitionBound {α : Type*} [DecidableEq α] (𝒜 : Finset (Finset α))
     (#(Kane2017.partitionTriples 𝒜) : ℝ) ≤ (#𝒜 : ℝ) ^ (3 / Kane2017.p) :=
   External.KaneTao2017.theorem1 𝒜
 
-/-- `3/p < 1.73` (`astral-iii:kanetao:exponent`), the exponent of Claim 3: lean4-astral-iii's
-`External.KaneTao2017.three_div_p_bounds` gives `3/p < 1.726`. -/
+/-- `3/p < 1.73` (`astral-iii:kanetao:exponent`), the exponent of Claim 3: lean4-kane2017's
+`Kane2017.three_div_p_bounds` gives `3/p < 1.726`. -/
 theorem three_div_p_lt : 3 / Kane2017.p < 1.73 :=
-  External.KaneTao2017.three_div_p_bounds.2.1.trans (by norm_num)
+  Kane2017.three_div_p_bounds.2.1.trans (by norm_num)
 
 end External.ZhangEtAl2018

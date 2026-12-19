@@ -54,7 +54,7 @@ meta def externalResults : List (String × Name) :=
    ("Mirarab et al. 2014, Theorem 2", ``External.Mirarab2014.theorem2_exact),
    ("Lafond, Scornavacca 2019, Theorem 1", ``External.LafondScornavacca2019.mqsst_npHard_binary),
    ("Kane, Tao 2017, Theorem 1 (lean4-astral-iii)", ``External.ZhangEtAl2018.partitionBound),
-   ("Kane, Tao 2017, 3/p < 1.73 (lean4-astral-iii)", ``External.ZhangEtAl2018.three_div_p_lt)]
+   ("Kane, Tao 2017, 3/p < 1.73 (lean4-kane2017)", ``External.ZhangEtAl2018.three_div_p_lt)]
 
 /-- The numbered results of the paper, in the order of the paper. -/
 meta def paperResults : List (String × Name) :=

@@ -37,7 +37,7 @@ rev = "318df7cf88593066f667bf8f1f00092baa461201"
 [[require]]
 name = "AstralIII"
 git = "https://github.com/formal-phylogenetics/lean4-astral-iii"
-rev = "a01d5dc5432a90136c9fb70feb3ea62be1a51447"
+rev = "b59d821ca072f4f6a90497c02d399cd7c0b30f4f"
 
 [[require]]
 name = "mathlib"
