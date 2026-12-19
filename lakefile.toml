@@ -31,13 +31,13 @@ rev = "347864ddfa34dbda467db92071993b7354348f97"
 [[require]]
 name = "Astral"
 git = "https://github.com/formal-phylogenetics/lean4-astral"
-rev = "679562c6e88b2831eb649d66f9e80d13d834a812"
+rev = "12c264a12930243c7780894083317f297a0b315e"
 
 # ASTRAL-III (Zhang et al. 2018), whose proof of Kane and Tao's bound Claim 3 uses.
 [[require]]
 name = "AstralIII"
 git = "https://github.com/formal-phylogenetics/lean4-astral-iii"
-rev = "fe3fe03e33b4b5b02e37d5ba0c4904a9727ae7c5"
+rev = "c9e8328471fb9f4f804455b3d989649ef01c07d3"
 
 # Kane and Tao 2017 (A bound on partitioning clusters), whose exponent p and triples state the
 # bound that Claim 3 uses, and whose bounds on 3/p give the exponent of Claim 3.
